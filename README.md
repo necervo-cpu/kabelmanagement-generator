@@ -6,10 +6,10 @@ Parametrischer 3D-Generator für druckbare Kabelhalterungen im Browser – mit d
 
 ## Funktionen
 
-- **7 parametrische Varianten** einzeln oder gemeinsam in der Übersicht konfigurierbar
+- **7 parametrische Varianten** einzeln konfigurierbar
 - **Schnell-Presets** für typische Schreibtische (`Tisch 25 mm`, `IKEA 34 mm`) und Kabel (`USB-C 4.6 mm`, `Strom 8.6 mm`)
 - **Interaktive 3D-Vorschau** (Three.js) mit Kamera-Presets (`Iso`, `Oben`, `Vorne`, `Reset`) und zuschaltbarem `10 mm`-Referenzraster (`250 × 250 mm`)
-- **Direkter STL- & ZIP-Export** (binär, Z-up, bündig auf `Z = 0`, ohne Referenzraster) als **watertight Single-Mesh** — einzeln, gesammelt oder als **ZIP mit allen 7 Einzel-STLs**
+- **Direkter STL- & ZIP-Export** (binär, Z-up, bündig auf `Z = 0`, ohne Referenzraster) als **watertight Single-Mesh** — einzeln oder als **ZIP mit allen 7 Einzel-STLs**
 - **Konfiguration per Link teilen** (speichert Variante und alle Maße direkt in der URL)
 - **Druckerneutral** – alle Maße in Millimetern, keine Bindung an ein bestimmtes Druckermodell
 - **Darstellung & PWA** – Dunkel-, Hell- und System-Modus sowie Offline-Unterstützung über Service Worker (in Produktion)

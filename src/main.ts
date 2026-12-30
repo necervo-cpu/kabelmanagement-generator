@@ -59,7 +59,7 @@ function showToast(el: HTMLElement, message: string): void {
 }
 
 function boot(): void {
-  const appVersion = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '1.1.0';
+  const appVersion = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '1.1.1';
   mustEl('app-version-label').textContent = `v${appVersion}`;
 
   const appShell = mustEl('app-shell');
@@ -226,6 +226,9 @@ function boot(): void {
   mustEl('btn-share-link').addEventListener('click', () => {
     void doShareLink();
   });
+  mustEl('btn-share-link-mobile').addEventListener('click', () => {
+    void doShareLink();
+  });
 
   const doReset = (): void => {
     store.resetParams();
@@ -251,9 +254,16 @@ function boot(): void {
       const tab = btn.dataset.tab as MobileTab;
       if (tab === 'viewer' || tab === 'variants' || tab === 'params') {
         store.setMobileTab(tab);
+        if (tab === 'viewer') {
+          window.requestAnimationFrame(() => viewport.forceResize());
+        }
       }
     });
   }
+
+  window.addEventListener('orientationchange', () => {
+    window.setTimeout(() => viewport.forceResize(), 120);
+  });
 
   // React to OS theme changes when set to 'system'
   window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {

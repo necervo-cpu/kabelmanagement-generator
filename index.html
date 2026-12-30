@@ -100,7 +100,7 @@
             </div>
           </div>
           <div class="version-footnote">
-            <span id="app-version-label" class="tabular-nums">v1.1.0</span>
+            <span id="app-version-label" class="tabular-nums">v1.1.1</span>
           </div>
         </div>
       </aside>
@@ -140,6 +140,7 @@
                 class="chip-btn plate-toggle is-active"
                 id="btn-toggle-plate"
                 aria-pressed="true"
+                aria-label="Referenzraster ein- oder ausblenden"
               >
                 <span class="material-symbols-rounded" aria-hidden="true">grid_on</span>
                 <span>Raster</span>
@@ -152,7 +153,6 @@
                 <div class="hud-dims tabular-nums" id="hud-dims">—</div>
                 <div class="hud-hint">Ziehen: Drehen · Scroll: Zoom · Rechtsklick: Verschieben</div>
               </div>
-              <div class="viewport-toast" id="viewport-toast" role="status" aria-live="polite" hidden></div>
             </div>
 
             <div class="mobile-quick-bar">
@@ -165,6 +165,9 @@
                 <button type="button" class="btn btn-secondary" id="btn-export-zip-mobile" aria-label="Alle 7 Varianten als ZIP exportieren">
                   <span class="material-symbols-rounded" aria-hidden="true">folder_zip</span>
                   <span>ZIP</span>
+                </button>
+                <button type="button" class="btn btn-secondary" id="btn-share-link-mobile" aria-label="Konfigurations-Link kopieren" title="Link teilen">
+                  <span class="material-symbols-rounded" aria-hidden="true">share</span>
                 </button>
               </div>
             </div>
@@ -207,6 +210,8 @@
         </button>
       </nav>
     </div>
+
+    <div class="viewport-toast" id="viewport-toast" role="status" aria-live="polite" hidden></div>
 
     <!-- Settings Modal / Bottom Sheet -->
     <div class="overlay-backdrop" id="settings-backdrop" hidden>
@@ -252,7 +257,7 @@
             <div class="info-card">
               <div class="info-row">
                 <span class="info-key">Version</span>
-                <span class="info-val tabular-nums" id="settings-version">v1.1.0</span>
+                <span class="info-val tabular-nums" id="settings-version">v1.1.1</span>
               </div>
               <div class="info-row">
                 <span class="info-key">Build-Datum</span>

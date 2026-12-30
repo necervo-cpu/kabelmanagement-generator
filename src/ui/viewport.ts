@@ -37,6 +37,10 @@ export class ViewportController {
   private rafId = 0;
   private currentPreset: CameraPreset = 'iso';
 
+  private readonly onOrientationChange = (): void => {
+    window.setTimeout(() => this.resize(), 120);
+  };
+
   constructor(canvas: HTMLCanvasElement, container: HTMLElement) {
     this.canvas = canvas;
     this.container = container;
@@ -70,6 +74,7 @@ export class ViewportController {
 
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(this.container);
+    window.addEventListener('orientationchange', this.onOrientationChange);
     this.resize();
     this.startLoop();
   }
@@ -147,6 +152,10 @@ export class ViewportController {
     this.controls.update();
   }
 
+  forceResize(): void {
+    this.resize();
+  }
+
   private resize(): void {
     const w = this.container.clientWidth;
     const h = this.container.clientHeight;
@@ -167,6 +176,7 @@ export class ViewportController {
 
   dispose(): void {
     window.cancelAnimationFrame(this.rafId);
+    window.removeEventListener('orientationchange', this.onOrientationChange);
     this.resizeObserver.disconnect();
     this.controls.dispose();
     if (this.currentGroup) {

@@ -11,7 +11,7 @@ import {
   buildV6PowerStripMount,
   buildV7DeskGrommet,
 } from '../src/core/geometry';
-import { DEFAULT_PARAMS, REFERENCE_GRID } from '../src/core/params';
+import { DEFAULT_PARAMS, REFERENCE_GRID, SINGLE_VARIANT_KEYS } from '../src/core/params';
 
 function countVertices(obj: THREE.Object3D): number {
   let total = 0;
@@ -94,12 +94,14 @@ describe('parametric 3D geometry builders', () => {
     expect(box.max.y).toBeLessThanOrEqual(0.1);
   });
 
-  it('arranges all 7 default variants together with positive dimensions', () => {
-    const result = buildSceneGroup(DEFAULT_PARAMS, 'all', true);
-    expect(result.partDimensions.sizeX).toBeGreaterThan(0);
-    expect(result.partDimensions.sizeY).toBeGreaterThan(0);
-    expect(result.partDimensions.sizeZ).toBeGreaterThan(0);
-    const partsGroup = result.group.getObjectByName('Export_Parts');
-    expect(partsGroup?.children).toHaveLength(7);
+  it('builds every variant via buildSceneGroup with positive dimensions', () => {
+    for (const key of SINGLE_VARIANT_KEYS) {
+      const result = buildSceneGroup(DEFAULT_PARAMS, key, true);
+      expect(result.partDimensions.sizeX).toBeGreaterThan(0);
+      expect(result.partDimensions.sizeY).toBeGreaterThan(0);
+      expect(result.partDimensions.sizeZ).toBeGreaterThan(0);
+      const partsGroup = result.group.getObjectByName('Export_Parts');
+      expect(partsGroup?.children).toHaveLength(1);
+    }
   });
 });

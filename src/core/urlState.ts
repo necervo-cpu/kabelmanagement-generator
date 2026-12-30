@@ -10,7 +10,7 @@ export interface DecodedUrlState {
   params: AllVariantParams;
 }
 
-const VALID_VARIANTS = new Set<string>(['all', ...SINGLE_VARIANT_KEYS]);
+const VALID_VARIANTS = new Set<string>(SINGLE_VARIANT_KEYS);
 
 function toBase64Url(text: string): string {
   const bytes = new TextEncoder().encode(text);
@@ -46,7 +46,7 @@ export function decodeStateFromHash(hash: string): DecodedUrlState | null {
     if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null;
     const obj = parsed as Record<string, unknown>;
     const activeVariant: VariantKey =
-      typeof obj.v === 'string' && VALID_VARIANTS.has(obj.v) ? (obj.v as VariantKey) : 'all';
+      typeof obj.v === 'string' && VALID_VARIANTS.has(obj.v) ? (obj.v as VariantKey) : 'v1';
     const params = sanitizeParams(obj.p);
     return { activeVariant, params };
   } catch {

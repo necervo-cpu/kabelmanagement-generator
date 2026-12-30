@@ -83,26 +83,7 @@ export function buildSceneGroup(
   const partsGroup = new THREE.Group();
   partsGroup.name = 'Export_Parts';
 
-  if (viewMode === 'all') {
-    const v1 = buildV1Clip(params.v1);
-    const v2 = buildV2JChannel(params.v2);
-    const v3 = buildV3DesktopHolder(params.v3);
-    const v4 = buildV4CableHook(params.v4);
-    const v5 = buildV5PowerBrickHolder(params.v5);
-    const v6 = buildV6PowerStripMount(params.v6);
-    const v7 = buildV7DeskGrommet(params.v7);
-
-    // Clean 2-row overview grid on the reference plate (no overlaps)
-    v1.position.set(-76, v1.position.y, -68);
-    v2.position.set(0, v2.position.y, -68);
-    v3.position.set(78, v3.position.y, -68);
-    v4.position.set(-88, v4.position.y, 38);
-    v5.position.set(-2, v5.position.y, 38);
-    v6.position.set(92, v6.position.y, 44);
-    v7.position.set(0, v7.position.y, 92);
-
-    partsGroup.add(v1, v2, v3, v4, v5, v6, v7);
-  } else if (viewMode === 'v1') {
+  if (viewMode === 'v1') {
     partsGroup.add(buildV1Clip(params.v1));
   } else if (viewMode === 'v2') {
     partsGroup.add(buildV2JChannel(params.v2));

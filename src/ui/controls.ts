@@ -1,7 +1,6 @@
 import {
   PARAM_FIELDS,
   QUICK_PRESETS,
-  SINGLE_VARIANT_KEYS,
   VARIANT_LIST,
   type SingleVariantKey,
   type VariantKey,
@@ -93,8 +92,7 @@ export function renderParamsPanel(
 ): void {
   clearElement(container);
 
-  const variantsToShow: SingleVariantKey[] =
-    state.activeVariant === 'all' ? SINGLE_VARIANT_KEYS : [state.activeVariant];
+  const variantsToShow: SingleVariantKey[] = [state.activeVariant];
 
   for (const variantKey of variantsToShow) {
     const meta = VARIANT_LIST.find((v) => v.key === variantKey);

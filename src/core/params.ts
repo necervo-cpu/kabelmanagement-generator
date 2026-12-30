@@ -3,8 +3,8 @@ export const REFERENCE_GRID = {
   divisions: 25,
 } as const;
 
-export type VariantKey = 'all' | 'v1' | 'v2' | 'v3' | 'v4' | 'v5' | 'v6' | 'v7';
-export type SingleVariantKey = Exclude<VariantKey, 'all'>;
+export type VariantKey = 'v1' | 'v2' | 'v3' | 'v4' | 'v5' | 'v6' | 'v7';
+export type SingleVariantKey = VariantKey;
 
 export interface V1ClipParams {
   deskThickness: number;
@@ -118,14 +118,6 @@ export const SINGLE_VARIANT_KEYS: SingleVariantKey[] = [
 ];
 
 export const VARIANT_LIST: VariantMeta[] = [
-  {
-    key: 'all',
-    title: 'Alle 7 Varianten',
-    shortTitle: 'Alle 7',
-    description: 'Alle 7 Modelle gemeinsam in der Übersicht',
-    icon: 'grid_view',
-    fileSlug: 'alle-7-varianten',
-  },
   {
     key: 'v1',
     title: 'V1 · Tischkanten-Clip',

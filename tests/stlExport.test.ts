@@ -39,7 +39,6 @@ describe('binary STL exporter', () => {
   });
 
   it('generates clean filenames for every variant', () => {
-    expect(buildStlFilename('all')).toBe('kabelmanagement-alle-7-varianten.stl');
     for (const key of SINGLE_VARIANT_KEYS) {
       expect(buildStlFilename(key)).toMatch(/^kabelmanagement-v[1-7]-[a-z0-9-]+\.stl$/);
     }

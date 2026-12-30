@@ -23,7 +23,7 @@ export interface AppState {
 
 const STATE_KEY = 'kmg-state-v2';
 const THEME_KEY = 'ag-theme';
-const VALID_VARIANTS = new Set<string>(['all', ...SINGLE_VARIANT_KEYS]);
+const VALID_VARIANTS = new Set<string>(SINGLE_VARIANT_KEYS);
 
 type Listener = (state: AppState) => void;
 
@@ -66,7 +66,7 @@ function loadInitialState(): AppState {
   }
 
   const defaults: AppState = {
-    activeVariant: 'all',
+    activeVariant: 'v1',
     showBuildPlate: true,
     params: cloneDefaultParams(),
     theme: loadInitialTheme(),
@@ -80,7 +80,7 @@ function loadInitialState(): AppState {
     if (typeof parsed !== 'object' || parsed === null) return defaults;
     const obj = parsed as Record<string, unknown>;
     return {
-      activeVariant: isVariantKey(obj.activeVariant) ? obj.activeVariant : 'all',
+      activeVariant: isVariantKey(obj.activeVariant) ? obj.activeVariant : 'v1',
       showBuildPlate: typeof obj.showBuildPlate === 'boolean' ? obj.showBuildPlate : true,
       params: sanitizeParams(obj.params),
       theme: loadInitialTheme(),
