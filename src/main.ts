@@ -1,6 +1,7 @@
 import './styles/tokens.css';
 import './styles/layout.css';
 import { buildSceneGroup } from './core/geometry';
+import { fetchGitHubStarCount } from './core/githubStars';
 import { applyTranslationsToDom, t, type Language } from './core/i18n';
 import { SINGLE_VARIANT_KEYS, type SingleVariantKey, type VariantKey } from './core/params';
 import { buildStlFilename, exportGroupToBinarySTL } from './core/stlExport';
@@ -60,7 +61,7 @@ function showToast(el: HTMLElement, message: string): void {
 }
 
 function boot(): void {
-  const appVersion = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '1.2.0';
+  const appVersion = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '1.2.1';
   mustEl('app-version-label').textContent = `v${appVersion}`;
 
   const appShell = mustEl('app-shell');
@@ -291,6 +292,15 @@ function boot(): void {
     if (store.getState().theme === 'system') {
       applyThemeToDocument('system');
       viewport.syncThemeBackground();
+    }
+  });
+
+  // Populate live GitHub star badges cleanly (silent fallback if offline or rate-limited)
+  void fetchGitHubStarCount().then((count) => {
+    if (count === null) return;
+    for (const el of document.querySelectorAll<HTMLElement>('.gh-star-count')) {
+      el.textContent = String(count);
+      el.hidden = false;
     }
   });
 

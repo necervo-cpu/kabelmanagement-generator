@@ -1,4 +1,4 @@
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.2.1';
 const CACHE_NAME = `kabelmanagement-generator-v${APP_VERSION}`;
 const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest'];
 

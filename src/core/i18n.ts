@@ -68,6 +68,9 @@ const UI_STRINGS = {
     updateChecking: 'Prüfe auf neue Version …',
     updateFailed: 'Update-Prüfung fehlgeschlagen.',
     updateOffline: 'Offline – Update-Prüfung aktuell nicht möglich.',
+    starOnGithub: 'Auf GitHub bewerten',
+    starShort: 'Star',
+    starAria: 'Projekt auf GitHub mit einem Stern bewerten',
   },
   en: {
     pageTitle: 'Cable Management Generator',
@@ -128,6 +131,9 @@ const UI_STRINGS = {
     updateChecking: 'Checking for updates …',
     updateFailed: 'Update check failed.',
     updateOffline: 'Offline – unable to check for updates.',
+    starOnGithub: 'Star on GitHub',
+    starShort: 'Star',
+    starAria: 'Star this project on GitHub',
   },
 } as const;
 

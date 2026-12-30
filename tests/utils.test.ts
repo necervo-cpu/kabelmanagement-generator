@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { fetchGitHubStarCount } from '../src/core/githubStars';
 import { DEFAULT_PARAMS } from '../src/core/params';
 import { decodeStateFromHash, encodeStateToHash } from '../src/core/urlState';
 import { buildZipArchive } from '../src/core/zipExport';
@@ -37,5 +38,40 @@ describe('URL state encoding/decoding', () => {
   it('rejects invalid hashes cleanly', () => {
     expect(decodeStateFromHash('')).toBeNull();
     expect(decodeStateFromHash('#cfg=!!!not-base64!!!')).toBeNull();
+  });
+});
+
+function createMemoryStorage(): Storage {
+  const map = new Map<string, string>();
+  return {
+    get length() { return map.size; },
+    clear: () => map.clear(),
+    getItem: (k: string) => map.get(k) ?? null,
+    key: (i: number) => Array.from(map.keys())[i] ?? null,
+    removeItem: (k: string) => { map.delete(k); },
+    setItem: (k: string, v: string) => { map.set(k, v); },
+  };
+}
+
+describe('GitHub star count fetcher', () => {
+  it('returns cached count without calling fetch when cache is fresh', async () => {
+    const storage = createMemoryStorage();
+    storage.setItem('kmg-gh-stars', JSON.stringify({ count: 12, ts: 1000 }));
+    const fetchSpy = vi.fn();
+    const count = await fetchGitHubStarCount(storage, fetchSpy as unknown as typeof fetch, 2000);
+    expect(count).toBe(12);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('fetches live count when cache is empty and degrades gracefully on failure', async () => {
+    const storage = createMemoryStorage();
+    const okFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ stargazers_count: 7 }),
+    });
+    expect(await fetchGitHubStarCount(storage, okFetch as unknown as typeof fetch, 5000)).toBe(7);
+
+    const failFetch = vi.fn().mockRejectedValue(new Error('offline'));
+    expect(await fetchGitHubStarCount(createMemoryStorage(), failFetch as unknown as typeof fetch, 5000)).toBeNull();
   });
 });

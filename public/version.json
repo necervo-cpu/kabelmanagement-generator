@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
+  "version": "1.2.1",
   "buildDate": "2026-12-30",
-  "changelog": "Bilingual DE/EN UI with automatic browser language detection, language switcher in Settings, and English README."
+  "changelog": "Added Star on GitHub buttons with cached live star count in desktop footer, mobile top bar, and Settings."
 }
