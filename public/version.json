@@ -1,5 +1,5 @@
 {
-  "version": "1.1.1",
+  "version": "1.1.2",
   "buildDate": "2026-12-30",
-  "changelog": "Vollständig responsives Layout für Smartphone (Hoch-/Querformat), Tablet (2-Spalten-Grids) und Desktop inkl. Mobile-Link-Button & globalem Toast."
+  "changelog": "Mobile/Tablet Split-Screen im Parameter-Tab: Live-3D-Vorschau bleibt beim Einstellen der Parameter dauerhaft sichtbar (im Querformat nebeneinander)."
 }
