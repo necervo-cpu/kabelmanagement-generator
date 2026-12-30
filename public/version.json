@@ -1,5 +1,5 @@
 {
-  "version": "1.0.1",
+  "version": "1.0.2",
   "buildDate": "2026-12-30",
-  "changelog": "Generator druckerneutral umgestellt (ohne Drucker-Hinweise, neutrales 10-mm-Referenzraster)."
+  "changelog": "CAD-Fixes & Rundungen: Außenflansche (V2/V4), flache Schraublaschen & Boden-Guard (V3), Teardrop-Bohrungen, 0.78×d Keyholes, Einführfasen, watertight Single-Mesh für alle 4 Varianten."
 }

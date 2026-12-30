@@ -21,8 +21,16 @@ function countVertices(obj: THREE.Object3D): number {
   return total;
 }
 
+function countMeshes(obj: THREE.Object3D): number {
+  let total = 0;
+  obj.traverse((node) => {
+    if (node instanceof THREE.Mesh) total += 1;
+  });
+  return total;
+}
+
 describe('parametric 3D geometry builders', () => {
-  it('builds all 4 printable variants grounded at Y = 0 with positive geometry', () => {
+  it('builds all 4 printable variants as single meshes grounded at Y = 0 with positive geometry', () => {
     const builders = [
       buildV1Clip(DEFAULT_PARAMS.v1),
       buildV2JChannel(DEFAULT_PARAMS.v2),
@@ -31,6 +39,7 @@ describe('parametric 3D geometry builders', () => {
     ];
 
     for (const part of builders) {
+      expect(countMeshes(part)).toBe(1);
       expect(countVertices(part)).toBeGreaterThan(24);
       part.traverse((node) => {
         if (node instanceof THREE.Mesh && node.geometry instanceof THREE.ExtrudeGeometry) {
@@ -46,6 +55,14 @@ describe('parametric 3D geometry builders', () => {
       expect(size.z).toBeGreaterThan(10);
       expect(box.min.y).toBeCloseTo(0, 2);
     }
+  });
+
+  it('omits side mounting tabs on V3 when screwHoleDiameter is 0', () => {
+    const withTabs = buildV3DesktopHolder(DEFAULT_PARAMS.v3);
+    const withoutTabs = buildV3DesktopHolder({ ...DEFAULT_PARAMS.v3, screwHoleDiameter: 0 });
+    const sizeWith = new THREE.Box3().setFromObject(withTabs).getSize(new THREE.Vector3());
+    const sizeWithout = new THREE.Box3().setFromObject(withoutTabs).getSize(new THREE.Vector3());
+    expect(sizeWithout.x).toBeLessThan(sizeWith.x - 20);
   });
 
   it('builds neutral reference plate with exact 250 x 250 mm footprint tagged as build plate', () => {

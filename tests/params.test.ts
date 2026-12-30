@@ -32,13 +32,28 @@ describe('params sanitization and bounds', () => {
     expect(String(v1.cableDiameter)).toBe('6.8');
   });
 
-  it('clamps J-channel front lip to backHeight - 2 * wallThickness', () => {
+  it('clamps J-channel front lip to leave at least 14 mm insertion gap', () => {
     const v2 = sanitizeVariantParams('v2', {
+      backHeight: 35,
+      wallThickness: 3,
+      frontLipHeight: 45,
+    });
+    expect(v2.frontLipHeight).toBe(21);
+
+    const v2Thick = sanitizeVariantParams('v2', {
       backHeight: 35,
       wallThickness: 6,
       frontLipHeight: 45,
     });
-    expect(v2.frontLipHeight).toBe(23);
+    expect(v2Thick.frontLipHeight).toBe(21);
+  });
+
+  it('enforces minimum floor thickness under V3 desktop holder cable bores', () => {
+    const v3 = sanitizeVariantParams('v3', {
+      cableDiameter: 10,
+      height: 12,
+    });
+    expect(v3.height).toBeGreaterThanOrEqual(16);
   });
 
   it('ignores prototype pollution keys safely', () => {

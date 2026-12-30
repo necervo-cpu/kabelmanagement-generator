@@ -209,11 +209,18 @@ export function sanitizeVariantParams<K extends SingleVariantKey>(
       result[field.key] = clampField(raw[field.key], defaults[field.key], field);
     }
   }
-  // Ensure J-channel front lip never exceeds back height - wall thickness
+  // Ensure J-channel always leaves a usable cable insertion gap (>= 14 mm or 2 * wallThickness)
   if (key === 'v2') {
-    const maxLip = Math.max(15, result.backHeight - result.wallThickness * 2);
+    const maxLip = Math.max(15, result.backHeight - Math.max(14, result.wallThickness * 2));
     if (result.frontLipHeight > maxLip) {
       result.frontLipHeight = maxLip;
+    }
+  }
+  // Ensure desktop holder always keeps a solid floor under the cable bores (>= 3 mm)
+  if (key === 'v3') {
+    const minHeight = Math.min(24, Math.ceil(result.cableDiameter + 5.5));
+    if (result.height < minHeight) {
+      result.height = minHeight;
     }
   }
   return result as unknown as AllVariantParams[K];
