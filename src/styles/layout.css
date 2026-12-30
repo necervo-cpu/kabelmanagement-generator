@@ -991,6 +991,10 @@ button:active {
   border: 1px solid var(--hp-outline-variant);
 }
 
+.segmented-control-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
 .seg-btn {
   min-height: 44px;
   border-radius: var(--hp-radius-sm);

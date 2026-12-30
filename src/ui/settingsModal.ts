@@ -1,3 +1,9 @@
+import {
+  formatUpdateAvailable,
+  formatUpdateCurrent,
+  t,
+  type Language,
+} from '../core/i18n';
 import type { ThemeChoice } from '../state/store';
 
 interface VersionPayload {
@@ -13,12 +19,15 @@ export class SettingsModalController {
   private readonly dialog: HTMLElement;
   private readonly closeBtn: HTMLButtonElement;
   private readonly themeButtons: HTMLButtonElement[];
+  private readonly langButtons: HTMLButtonElement[];
   private readonly checkUpdateBtn: HTMLButtonElement;
   private readonly updateStatusEl: HTMLElement;
   private readonly versionEl: HTMLElement;
   private readonly buildDateEl: HTMLElement;
   private readonly onThemeChange: (theme: ThemeChoice) => void;
+  private readonly onLanguageChange: (language: Language) => void;
   private readonly appVersion: string;
+  private currentLang: Language = 'de';
   private triggerEl: HTMLElement | null = null;
   private savedScrollY = 0;
 
@@ -32,6 +41,7 @@ export class SettingsModalController {
     buildDateEl: HTMLElement;
     appVersion: string;
     onThemeChange: (theme: ThemeChoice) => void;
+    onLanguageChange: (language: Language) => void;
   }) {
     this.backdrop = options.backdrop;
     this.dialog = options.dialog;
@@ -42,8 +52,12 @@ export class SettingsModalController {
     this.buildDateEl = options.buildDateEl;
     this.appVersion = options.appVersion;
     this.onThemeChange = options.onThemeChange;
+    this.onLanguageChange = options.onLanguageChange;
     this.themeButtons = Array.from(
       this.dialog.querySelectorAll<HTMLButtonElement>('[data-theme-choice]'),
+    );
+    this.langButtons = Array.from(
+      this.dialog.querySelectorAll<HTMLButtonElement>('[data-lang-choice]'),
     );
 
     this.versionEl.textContent = `v${this.appVersion}`;
@@ -62,6 +76,17 @@ export class SettingsModalController {
         if (choice === 'dark' || choice === 'light' || choice === 'system') {
           this.setActiveThemeChoice(choice);
           this.onThemeChange(choice);
+        }
+      });
+    }
+
+    for (const btn of this.langButtons) {
+      btn.addEventListener('click', () => {
+        const choice = btn.dataset.langChoice;
+        if (choice === 'de' || choice === 'en') {
+          this.setActiveLanguage(choice);
+          this.updateStatusEl.textContent = '';
+          this.onLanguageChange(choice);
         }
       });
     }
@@ -119,6 +144,13 @@ export class SettingsModalController {
     }
   }
 
+  setActiveLanguage(lang: Language): void {
+    this.currentLang = lang;
+    for (const btn of this.langButtons) {
+      btn.setAttribute('aria-checked', btn.dataset.langChoice === lang ? 'true' : 'false');
+    }
+  }
+
   open(trigger: HTMLElement | null): void {
     this.triggerEl = trigger;
     this.savedScrollY = window.scrollY;
@@ -140,11 +172,11 @@ export class SettingsModalController {
   }
 
   private async checkForUpdates(): Promise<void> {
-    this.updateStatusEl.textContent = 'Prüfe auf neue Version …';
+    this.updateStatusEl.textContent = t(this.currentLang, 'updateChecking');
     try {
       const res = await fetch('./version.json', { cache: 'no-store' });
       if (!res.ok) {
-        this.updateStatusEl.textContent = 'Update-Prüfung fehlgeschlagen.';
+        this.updateStatusEl.textContent = t(this.currentLang, 'updateFailed');
         return;
       }
       const data = (await res.json()) as VersionPayload;
@@ -152,12 +184,12 @@ export class SettingsModalController {
         this.buildDateEl.textContent = data.buildDate;
       }
       if (typeof data.version === 'string' && data.version !== this.appVersion) {
-        this.updateStatusEl.textContent = `Neue Version v${data.version} verfügbar. Bitte Seite neu laden.`;
+        this.updateStatusEl.textContent = formatUpdateAvailable(this.currentLang, data.version);
       } else {
-        this.updateStatusEl.textContent = `Du nutzt die aktuelle Version (v${this.appVersion}).`;
+        this.updateStatusEl.textContent = formatUpdateCurrent(this.currentLang, this.appVersion);
       }
     } catch {
-      this.updateStatusEl.textContent = 'Offline – Update-Prüfung aktuell nicht möglich.';
+      this.updateStatusEl.textContent = t(this.currentLang, 'updateOffline');
     }
   }
 }

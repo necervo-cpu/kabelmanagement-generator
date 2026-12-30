@@ -1,4 +1,12 @@
 import {
+  getParamLabel,
+  getPresetLabel,
+  getUnitLabel,
+  getVariantCopy,
+  t,
+  type Language,
+} from '../core/i18n';
+import {
   PARAM_FIELDS,
   QUICK_PRESETS,
   VARIANT_LIST,
@@ -20,6 +28,7 @@ function clearElement(el: HTMLElement): void {
 
 export function renderPresetsBar(
   container: HTMLElement,
+  lang: Language,
   onApplyPreset: (presetId: string) => void,
 ): void {
   clearElement(container);
@@ -35,7 +44,7 @@ export function renderPresetsBar(
     icon.textContent = preset.icon;
 
     const label = document.createElement('span');
-    label.textContent = preset.label;
+    label.textContent = getPresetLabel(lang, preset.id, preset.label);
 
     btn.append(icon, label);
     container.appendChild(btn);
@@ -45,18 +54,20 @@ export function renderPresetsBar(
 export function renderVariantList(
   container: HTMLElement,
   activeVariant: VariantKey,
+  lang: Language,
   onSelect: (variant: VariantKey) => void,
   compact = false,
 ): void {
   clearElement(container);
   for (const meta of VARIANT_LIST) {
+    const copy = getVariantCopy(lang, meta.key);
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = `variant-item${compact ? ' is-compact' : ''}${meta.key === activeVariant ? ' is-active' : ''}`;
     btn.setAttribute('aria-pressed', meta.key === activeVariant ? 'true' : 'false');
     if (compact) {
-      btn.title = `${meta.title} – ${meta.description}`;
-      btn.setAttribute('aria-label', `${meta.title}: ${meta.description}`);
+      btn.title = `${copy.title} – ${copy.description}`;
+      btn.setAttribute('aria-label', `${copy.title}: ${copy.description}`);
     }
 
     const icon = document.createElement('span');
@@ -69,13 +80,13 @@ export function renderVariantList(
 
     const title = document.createElement('span');
     title.className = 'variant-item-title';
-    title.textContent = compact ? meta.shortTitle : meta.title;
+    title.textContent = compact ? copy.shortTitle : copy.title;
     textWrap.appendChild(title);
 
     if (!compact) {
       const desc = document.createElement('span');
       desc.className = 'variant-item-desc';
-      desc.textContent = meta.description;
+      desc.textContent = copy.description;
       textWrap.appendChild(desc);
     }
 
@@ -91,28 +102,30 @@ export function renderParamsPanel(
   onChangeParam: ControlsCallbacks['onChangeParam'],
 ): void {
   clearElement(container);
+  const lang = state.language;
 
   const variantsToShow: SingleVariantKey[] = [state.activeVariant];
 
   for (const variantKey of variantsToShow) {
-    const meta = VARIANT_LIST.find((v) => v.key === variantKey);
+    const copy = getVariantCopy(lang, variantKey);
     const group = document.createElement('div');
     group.className = 'param-group';
 
     const heading = document.createElement('h3');
     heading.className = 'param-group-title';
-    heading.textContent = meta ? meta.title : variantKey.toUpperCase();
+    heading.textContent = copy.title;
     group.appendChild(heading);
 
     const currentValues = state.params[variantKey] as unknown as Record<string, number>;
     for (const field of PARAM_FIELDS[variantKey]) {
+      const fieldLabel = getParamLabel(lang, variantKey, field.key);
       if (field.kind === 'toggle') {
         const row = document.createElement('div');
         row.className = 'param-toggle-row';
 
         const label = document.createElement('span');
         label.className = 'param-label';
-        label.textContent = field.label;
+        label.textContent = fieldLabel;
 
         const isChecked = (currentValues[field.key] ?? 0) >= 1;
         const toggleBtn = document.createElement('button');
@@ -120,7 +133,7 @@ export function renderParamsPanel(
         toggleBtn.className = `switch-btn${isChecked ? ' is-on' : ''}`;
         toggleBtn.setAttribute('role', 'switch');
         toggleBtn.setAttribute('aria-checked', isChecked ? 'true' : 'false');
-        toggleBtn.setAttribute('aria-label', field.label);
+        toggleBtn.setAttribute('aria-label', fieldLabel);
 
         const knob = document.createElement('span');
         knob.className = 'switch-knob';
@@ -148,8 +161,9 @@ export function renderParamsPanel(
       label.className = 'param-label';
       const inputId = `${container.id}-${variantKey}-${field.key}`;
       label.htmlFor = inputId;
-      label.textContent = field.label;
+      label.textContent = fieldLabel;
 
+      const unitText = getUnitLabel(lang, field.unit);
       const inputWrap = document.createElement('div');
       inputWrap.className = 'param-input-wrap';
 
@@ -164,7 +178,7 @@ export function renderParamsPanel(
 
       const unit = document.createElement('span');
       unit.className = 'param-unit';
-      unit.textContent = field.unit;
+      unit.textContent = unitText;
 
       inputWrap.append(numInput, unit);
       header.append(label, inputWrap);
@@ -176,7 +190,7 @@ export function renderParamsPanel(
       slider.max = String(field.max);
       slider.step = String(field.step);
       slider.value = String(currentValues[field.key]);
-      slider.setAttribute('aria-label', `${field.label} (${field.unit})`);
+      slider.setAttribute('aria-label', `${fieldLabel} (${unitText})`);
 
       slider.addEventListener('input', () => {
         const val = Number(slider.value);
@@ -204,7 +218,8 @@ export function renderParamsPanel(
 export function renderDimensionsBadge(
   el: HTMLElement,
   dims: { sizeX: number; sizeY: number; sizeZ: number },
+  lang: Language,
 ): void {
   el.className = 'fit-badge';
-  el.textContent = `Außenmaße: ${dims.sizeX.toFixed(1)} × ${dims.sizeZ.toFixed(1)} × ${dims.sizeY.toFixed(1)} mm`;
+  el.textContent = `${t(lang, 'dimensionsPrefix')}: ${dims.sizeX.toFixed(1)} × ${dims.sizeZ.toFixed(1)} × ${dims.sizeY.toFixed(1)} mm`;
 }

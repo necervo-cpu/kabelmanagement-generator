@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-hp-theme="dark">
+<html lang="en" data-hp-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="KabelGen" />
-    <title>Kabelmanagement-Generator</title>
+    <title>Cable Management Generator</title>
     <link rel="manifest" href="./manifest.webmanifest" />
     <script>
       (function () {
@@ -43,37 +43,39 @@
     </noscript>
   </head>
   <body>
-    <a class="skip-link" href="#main-viewport">Direkt zur 3D-Vorschau</a>
+    <a class="skip-link" href="#main-viewport" data-i18n="skipLink">Skip to 3D preview</a>
 
     <div class="app-shell" id="app-shell" data-mobile-tab="viewer">
       <!-- Desktop Sidebar (>= 1024px) -->
-      <aside class="desktop-sidebar" aria-label="Steuerung und Varianten">
+      <aside class="desktop-sidebar" data-i18n-aria="sidebarAria" aria-label="Controls and variants">
         <div class="brand-row">
           <span class="material-symbols-rounded brand-icon" aria-hidden="true">cable</span>
           <div class="brand-text">
             <h1 class="brand-title">KabelGen</h1>
-            <p class="brand-sub">Parametrischer 3D-Generator</p>
+            <p class="brand-sub" data-i18n="brandSub">Parametric 3D Generator</p>
           </div>
           <button
             type="button"
             class="icon-btn"
             id="btn-open-settings-desktop"
-            aria-label="Einstellungen öffnen"
-            title="Einstellungen"
+            data-i18n-aria="settingsOpenAria"
+            data-i18n-title="settingsOpenTitle"
+            aria-label="Open settings"
+            title="Settings"
           >
             <span class="material-symbols-rounded" aria-hidden="true">settings</span>
           </button>
         </div>
 
-        <nav class="sidebar-section" aria-label="Varianten">
-          <h2 class="section-label">Varianten</h2>
+        <nav class="sidebar-section" data-i18n-aria="variantsLabel" aria-label="Variants">
+          <h2 class="section-label" data-i18n="variantsLabel">Variants</h2>
           <div id="variants-container-desktop" class="variant-list"></div>
         </nav>
 
-        <section class="sidebar-section sidebar-scroll" aria-label="Parameter">
-          <h2 class="section-label">Schnell-Presets</h2>
+        <section class="sidebar-section sidebar-scroll" data-i18n-aria="paramsLabel" aria-label="Parameters">
+          <h2 class="section-label" data-i18n="presetsLabel">Quick presets</h2>
           <div id="presets-container-desktop" class="presets-bar"></div>
-          <h2 class="section-label section-label-spaced">Parameter</h2>
+          <h2 class="section-label section-label-spaced" data-i18n="paramsLabel">Parameters</h2>
           <div id="params-container-desktop" class="params-stack"></div>
         </section>
 
@@ -82,25 +84,25 @@
           <div class="footer-actions">
             <button type="button" class="btn btn-primary" id="btn-export-stl-desktop">
               <span class="material-symbols-rounded" aria-hidden="true">download</span>
-              <span>STL exportieren</span>
+              <span data-i18n="exportStl">Export STL</span>
             </button>
             <div class="footer-actions-row-3">
-              <button type="button" class="btn btn-secondary btn-compact" id="btn-export-zip-desktop" title="Alle 7 Varianten als einzelne STLs im ZIP-Archiv">
+              <button type="button" class="btn btn-secondary btn-compact" id="btn-export-zip-desktop" data-i18n-title="exportZipTitle" title="Export all 7 variants as separate STLs in a ZIP archive">
                 <span class="material-symbols-rounded" aria-hidden="true">folder_zip</span>
-                <span>ZIP</span>
+                <span data-i18n="exportZip">ZIP</span>
               </button>
-              <button type="button" class="btn btn-secondary btn-compact" id="btn-share-link" title="Aktuelle Konfiguration als Link kopieren">
+              <button type="button" class="btn btn-secondary btn-compact" id="btn-share-link" data-i18n-title="shareLinkTitle" title="Copy shareable configuration link">
                 <span class="material-symbols-rounded" aria-hidden="true">share</span>
-                <span>Link</span>
+                <span data-i18n="shareLink">Link</span>
               </button>
-              <button type="button" class="btn btn-ghost btn-compact" id="btn-reset-desktop" title="Standardwerte wiederherstellen" aria-label="Standardwerte wiederherstellen">
+              <button type="button" class="btn btn-ghost btn-compact" id="btn-reset-desktop" data-i18n-title="resetTitle" data-i18n-aria="resetTitle" title="Restore default values" aria-label="Restore default values">
                 <span class="material-symbols-rounded" aria-hidden="true">restart_alt</span>
-                <span>Reset</span>
+                <span data-i18n="reset">Reset</span>
               </button>
             </div>
           </div>
           <div class="version-footnote">
-            <span id="app-version-label" class="tabular-nums">v1.1.2</span>
+            <span id="app-version-label" class="tabular-nums">v1.2.0</span>
           </div>
         </div>
       </aside>
@@ -115,7 +117,8 @@
           type="button"
           class="icon-btn"
           id="btn-open-settings-mobile"
-          aria-label="Einstellungen öffnen"
+          data-i18n-aria="settingsOpenAria"
+          aria-label="Open settings"
         >
           <span class="material-symbols-rounded" aria-hidden="true">settings</span>
         </button>
@@ -125,13 +128,13 @@
       <main class="main-area" id="main-viewport">
         <div class="content-frame">
           <!-- Viewer View -->
-          <section class="panel-viewer" aria-label="3D-Vorschau">
+          <section class="panel-viewer" data-i18n-aria="viewerAria" aria-label="3D Preview">
             <div class="viewport-toolbar">
-              <div class="camera-presets" role="group" aria-label="Kamera-Ansichten">
-                <button type="button" class="chip-btn is-active" data-cam="iso">Iso</button>
-                <button type="button" class="chip-btn" data-cam="top">Oben</button>
-                <button type="button" class="chip-btn" data-cam="front">Vorne</button>
-                <button type="button" class="chip-btn" data-cam="reset" title="Ansicht zurücksetzen">
+              <div class="camera-presets" role="group" data-i18n-aria="camGroupAria" aria-label="Camera views">
+                <button type="button" class="chip-btn is-active" data-cam="iso" data-i18n="camIso">Iso</button>
+                <button type="button" class="chip-btn" data-cam="top" data-i18n="camTop">Top</button>
+                <button type="button" class="chip-btn" data-cam="front" data-i18n="camFront">Front</button>
+                <button type="button" class="chip-btn" data-cam="reset" data-i18n-title="camResetTitle" data-i18n-aria="camResetTitle" title="Reset view" aria-label="Reset view">
                   <span class="material-symbols-rounded" aria-hidden="true">center_focus_strong</span>
                 </button>
               </div>
@@ -140,18 +143,19 @@
                 class="chip-btn plate-toggle is-active"
                 id="btn-toggle-plate"
                 aria-pressed="true"
-                aria-label="Referenzraster ein- oder ausblenden"
+                data-i18n-aria="gridToggleAria"
+                aria-label="Toggle reference grid"
               >
                 <span class="material-symbols-rounded" aria-hidden="true">grid_on</span>
-                <span>Raster</span>
+                <span data-i18n="gridToggle">Grid</span>
               </button>
             </div>
 
             <div class="viewport-stage" id="viewport-stage">
-              <canvas id="three-canvas" aria-label="Interaktive 3D-Vorschau des Kabelmanagements"></canvas>
+              <canvas id="three-canvas" data-i18n-aria="canvasAria" aria-label="Interactive 3D cable management preview"></canvas>
               <div class="viewport-hud" id="viewport-hud">
                 <div class="hud-dims tabular-nums" id="hud-dims">—</div>
-                <div class="hud-hint">Ziehen: Drehen · Scroll: Zoom · Rechtsklick: Verschieben</div>
+                <div class="hud-hint" data-i18n="hudHint">Drag: Orbit · Scroll: Zoom · Right-click: Pan</div>
               </div>
             </div>
 
@@ -160,13 +164,13 @@
               <div class="mobile-quick-actions">
                 <button type="button" class="btn btn-primary" id="btn-export-stl-mobile">
                   <span class="material-symbols-rounded" aria-hidden="true">download</span>
-                  <span>STL</span>
+                  <span data-i18n="exportStlShort">STL</span>
                 </button>
-                <button type="button" class="btn btn-secondary" id="btn-export-zip-mobile" aria-label="Alle 7 Varianten als ZIP exportieren">
+                <button type="button" class="btn btn-secondary" id="btn-export-zip-mobile" data-i18n-aria="exportZipTitle" aria-label="Export all 7 variants as separate STLs in a ZIP archive">
                   <span class="material-symbols-rounded" aria-hidden="true">folder_zip</span>
-                  <span>ZIP</span>
+                  <span data-i18n="exportZip">ZIP</span>
                 </button>
-                <button type="button" class="btn btn-secondary" id="btn-share-link-mobile" aria-label="Konfigurations-Link kopieren" title="Link teilen">
+                <button type="button" class="btn btn-secondary" id="btn-share-link-mobile" data-i18n-aria="shareLinkTitle" data-i18n-title="shareLinkTitle" aria-label="Copy shareable configuration link" title="Copy shareable configuration link">
                   <span class="material-symbols-rounded" aria-hidden="true">share</span>
                 </button>
               </div>
@@ -174,18 +178,18 @@
           </section>
 
           <!-- Mobile Variants Panel -->
-          <section class="panel-mobile panel-variants" aria-label="Varianten auswählen">
-            <h2 class="mobile-panel-title">Varianten</h2>
+          <section class="panel-mobile panel-variants" data-i18n-aria="variantsAriaSelect" aria-label="Select variants">
+            <h2 class="mobile-panel-title" data-i18n="variantsHeadingMobile">Variants</h2>
             <div id="variants-container-mobile" class="variant-list"></div>
           </section>
 
           <!-- Mobile Params Panel -->
-          <section class="panel-mobile panel-params" aria-label="Parameter einstellen">
+          <section class="panel-mobile panel-params" data-i18n-aria="paramsAriaEdit" aria-label="Adjust parameters">
             <div class="mobile-panel-header">
-              <h2 class="mobile-panel-title">Parameter</h2>
+              <h2 class="mobile-panel-title" data-i18n="paramsHeadingMobile">Parameters</h2>
               <button type="button" class="btn btn-ghost btn-compact" id="btn-reset-mobile">
                 <span class="material-symbols-rounded" aria-hidden="true">restart_alt</span>
-                <span>Reset</span>
+                <span data-i18n="reset">Reset</span>
               </button>
             </div>
             <div id="presets-container-mobile" class="presets-bar"></div>
@@ -195,18 +199,18 @@
       </main>
 
       <!-- Mobile Bottom Tab Bar (< 1024px) -->
-      <nav class="bottom-tabbar" aria-label="Hauptnavigation">
+      <nav class="bottom-tabbar" data-i18n-aria="tabBarAria" aria-label="Main navigation">
         <button type="button" class="tab-btn is-active" data-tab="viewer" aria-current="page">
           <span class="material-symbols-rounded" aria-hidden="true">view_in_ar</span>
-          <span>3D-Vorschau</span>
+          <span data-i18n="tabViewer">3D Preview</span>
         </button>
         <button type="button" class="tab-btn" data-tab="variants">
           <span class="material-symbols-rounded" aria-hidden="true">category</span>
-          <span>Varianten</span>
+          <span data-i18n="tabVariants">Variants</span>
         </button>
         <button type="button" class="tab-btn" data-tab="params">
           <span class="material-symbols-rounded" aria-hidden="true">tune</span>
-          <span>Parameter</span>
+          <span data-i18n="tabParams">Parameters</span>
         </button>
       </nav>
     </div>
@@ -223,50 +227,63 @@
         aria-labelledby="settings-title"
       >
         <div class="dialog-header">
-          <h2 id="settings-title" class="dialog-title">Einstellungen</h2>
+          <h2 id="settings-title" class="dialog-title" data-i18n="settingsTitle">Settings</h2>
           <button
             type="button"
             class="icon-btn"
             id="btn-close-settings"
-            aria-label="Einstellungen schließen"
+            data-i18n-aria="settingsCloseAria"
+            aria-label="Close settings"
           >
             <span class="material-symbols-rounded" aria-hidden="true">close</span>
           </button>
         </div>
         <div class="dialog-body">
           <section class="settings-group">
-            <h3 class="section-label">Darstellung</h3>
-            <div class="segmented-control" role="radiogroup" aria-label="Farbschema">
+            <h3 class="section-label" data-i18n="themeLabel">Appearance</h3>
+            <div class="segmented-control" role="radiogroup" data-i18n-aria="themeAria" aria-label="Color theme">
               <button type="button" class="seg-btn" role="radio" data-theme-choice="dark" aria-checked="true">
                 <span class="material-symbols-rounded" aria-hidden="true">dark_mode</span>
-                <span>Dunkel</span>
+                <span data-i18n="themeDark">Dark</span>
               </button>
               <button type="button" class="seg-btn" role="radio" data-theme-choice="light" aria-checked="false">
                 <span class="material-symbols-rounded" aria-hidden="true">light_mode</span>
-                <span>Hell</span>
+                <span data-i18n="themeLight">Light</span>
               </button>
               <button type="button" class="seg-btn" role="radio" data-theme-choice="system" aria-checked="false">
                 <span class="material-symbols-rounded" aria-hidden="true">brightness_auto</span>
-                <span>System</span>
+                <span data-i18n="themeSystem">System</span>
               </button>
             </div>
           </section>
 
           <section class="settings-group">
-            <h3 class="section-label">App-Info und Updates</h3>
+            <h3 class="section-label" data-i18n="languageLabel">Language</h3>
+            <div class="segmented-control segmented-control-2" role="radiogroup" data-i18n-aria="languageAria" aria-label="Select language">
+              <button type="button" class="seg-btn" role="radio" data-lang-choice="de" aria-checked="false">
+                <span>Deutsch</span>
+              </button>
+              <button type="button" class="seg-btn" role="radio" data-lang-choice="en" aria-checked="true">
+                <span>English</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="settings-group">
+            <h3 class="section-label" data-i18n="appInfoLabel">App info &amp; updates</h3>
             <div class="info-card">
               <div class="info-row">
-                <span class="info-key">Version</span>
-                <span class="info-val tabular-nums" id="settings-version">v1.1.2</span>
+                <span class="info-key" data-i18n="versionLabel">Version</span>
+                <span class="info-val tabular-nums" id="settings-version">v1.2.0</span>
               </div>
               <div class="info-row">
-                <span class="info-key">Build-Datum</span>
+                <span class="info-key" data-i18n="buildDateLabel">Build date</span>
                 <span class="info-val tabular-nums" id="settings-build-date">2026-12-30</span>
               </div>
             </div>
             <button type="button" class="btn btn-secondary" id="btn-check-update">
               <span class="material-symbols-rounded" aria-hidden="true">sync</span>
-              <span>Nach Updates prüfen</span>
+              <span data-i18n="checkUpdate">Check for updates</span>
             </button>
             <p class="update-status" id="update-status" role="status" aria-live="polite"></p>
           </section>

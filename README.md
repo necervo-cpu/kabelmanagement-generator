@@ -1,56 +1,56 @@
-# Kabelmanagement-Generator
+# Cable Management Generator
 
-Parametrischer 3D-Generator für druckbare Kabelhalterungen im Browser – mit direkter Live-Vorschau, Schnell-Presets, Link-Sharing und sofortigem STL-/ZIP-Export für jeden Slicer.
+A free, browser-based parametric 3D generator for printable cable management mounts — with live 3D preview, quick presets, shareable links, and instant watertight STL/ZIP export for any slicer.
 
-**Live-Demo:** https://necervo-cpu.github.io/kabelmanagement-generator/
+**Live Demo:** https://necervo-cpu.github.io/kabelmanagement-generator/
 
-## Funktionen
+> **Bilingual UI (EN / DE):** Automatically detects your browser language (English by default, German for `de-*` locales) with a **Deutsch / English** toggle inside **Settings**.
 
-- **7 parametrische Varianten** einzeln konfigurierbar
-- **Schnell-Presets** für typische Schreibtische (`Tisch 25 mm`, `IKEA 34 mm`) und Kabel (`USB-C 4.6 mm`, `Strom 8.6 mm`)
-- **Interaktive 3D-Vorschau** (Three.js) mit Kamera-Presets (`Iso`, `Oben`, `Vorne`, `Reset`) und zuschaltbarem `10 mm`-Referenzraster (`250 × 250 mm`)
-- **Direkter STL- & ZIP-Export** (binär, Z-up, bündig auf `Z = 0`, ohne Referenzraster) als **watertight Single-Mesh** — einzeln oder als **ZIP mit allen 7 Einzel-STLs**
-- **Konfiguration per Link teilen** (speichert Variante und alle Maße direkt in der URL)
-- **Druckerneutral** – alle Maße in Millimetern, keine Bindung an ein bestimmtes Druckermodell
-- **Darstellung & PWA** – Dunkel-, Hell- und System-Modus sowie Offline-Unterstützung über Service Worker (in Produktion)
+## Features
 
-## Die 7 Varianten
+- **7 parametric cable management designs** tailored in millimeters
+- **Quick presets** for common desk thicknesses (`Desk 25 mm`, `IKEA 34 mm`) and cables (`USB-C 4.6 mm`, `Power 8.6 mm`)
+- **Interactive 3D preview** (Three.js) with camera presets (`Iso`, `Top`, `Front`, `Reset`) and toggleable `10 mm` reference grid (`250 × 250 mm`)
+- **Responsive on every device** — compact 2-column desktop sidebar, tablet 2-column grids, and **live split-screen 3D preview** inside the mobile/tablet **Parameters** tab (side-by-side in landscape)
+- **Direct STL & ZIP export** — binary, Z-up, grounded at `Z = 0`, watertight mesh (single STL or **one-click ZIP with all 7 individual STLs**)
+- **Shareable configuration links** — encodes active variant and parameters directly into the URL hash
+- **Printer-agnostic** — pure millimeter geometry, zero lock-in to any printer model
+- **Themes & PWA** — Dark, Light, and System themes plus offline Service Worker support in production
 
-| Variante | Einsatz | Wichtige Parameter & Konstruktionsdetails |
+## The 7 Variants
+
+| Variant | Use Case | Key Parameters & Print Features |
 |---|---|---|
-| **V1 · Tischkanten-Clip** | Seitlich an der Tischkante aufstecken | C-Klemme mit Einführfase, Klemmtaper und verrundeten Kanten; **2–6 Kabel** (Ø `4–10 mm`), Tischplatte **`15–45 mm`**, optionale **Filz-/Pad-Zugabe (`0–2 mm`)**, symmetrische `0.78×d` Keyhole-Schlitze mit Einführtrichter |
-| **V2 · Untertisch-J-Kanal** | Modular unter der Tischplatte verschrauben | Verrundetes J-Profil mit halbrunder Vorderlippe, **Außenflansch** für freien 0°-Zugang, **Teardrop-Bohrungen**, optionale **90°-Senkung** und **0–3 Kabel-Auslässe vorn**; Länge **`40–220 mm`**, Einfädelmaß `≥ 14 mm` |
-| **V3 · Desktop-Kabelhalter** | Flach auf der Tischplatte (schrauben oder kleben) | **2–8 Kabel** mit `0.78×d` Keyholes und Einführtrichtern; abgesenkte **Schraublaschen** mit optionaler **90°-Senkung** oder ohne Schraubloch (`0 mm`) für plane Klebe-Unterseite; Bodenstärken-Schutz `≥ 3 mm` |
-| **V4 · Untertisch-Kabelhaken** | Kabelbündel unter der Tischplatte führen | Stabiler C-/J-Haken mit Außenflansch, 2 hintereinanderliegenden **Teardrop-Bohrungen**, optionaler **90°-Senkung** und zuschaltbarem **Mittelsteg (2 Kammern)** für getrennte Strom-/Datenkabel |
-| **V5 · Netzteilhalter** | Netzteile & Docks unter der Tischplatte | Parametrischer U-Bügel (`40–110 × 22–55 mm`, Tiefe `25–80 mm`) mit zwei symmetrischen **Außenflanschen**, Teardrop-Bohrungen und optionaler **90°-Senkung** |
-| **V6 · Steckdosenhalter** | Mehrfachsteckdose unter der Tischplatte | **2er-Set** stabiler U-Bügel (`45–90 × 30–55 mm`, Tiefe `18–40 mm`) mit Außenflanschen, Teardrop-Bohrungen und optionaler **90°-Senkung** |
-| **V7 · Kabeldurchlass (Tülle)** | Bestehende Tischbohrungen sauber einfassen | Runde Tülle (`Ø 35–80 mm`, Plattenstärke `15–45 mm`, Randbreite `6–14 mm`) mit offenem C-Schlitz für Stecker — liegt support-frei auf dem Zierrand (`Z = 0`) |
+| **V1 · Desk-Edge Clip** | Slides onto the side of a desk edge | C-clamp with lead-in chamfer, slight clamping taper & rounded corners; **2–6 cables** (`4–10 mm`), **`15–45 mm` desk**, optional **felt/pad allowance (`0–2 mm`)**, symmetric `0.78×d` keyhole slots with 45° funnels |
+| **V2 · Under-Desk J-Channel** | Screws underneath the desktop | Rounded J-profile with anti-chafe front lip, **outer mounting flange** for straight 0° screwdriver access, **45° teardrop screw holes**, optional **90° countersinks**, and **0–3 front cable notches**; length **`40–220 mm`** |
+| **V3 · Desktop Cable Holder** | Flat on top of the desk (screw or tape) | **2–8 cables** with `0.78×d` keyholes & 45° funnels; low-profile **screw tabs** with optional **90° countersinks** or tabless (`0 mm`) flat bottom for double-sided tape; automatic `≥ 3 mm` floor guard |
+| **V4 · Under-Desk Cable Hook** | Routes cable bundles under the desk | Sturdy C/J-hook with outer flange, 2 inline **teardrop screw holes**, optional **90° countersinks**, and toggleable **center divider (2 bays)** to separate power and data cables |
+| **V5 · Power Brick Holder** | Holds laptop/monitor bricks & docks | Parametric U-bracket (`40–110 × 22–55 mm`, depth `25–80 mm`) with dual **outer mounting flanges**, teardrop holes & optional **90° countersinks** |
+| **V6 · Power Strip Mount** | Mounts a power strip under the desk | **Pair of matching U-brackets** (`45–90 × 30–55 mm`, depth `18–40 mm`) with outer flanges, teardrop holes & optional **90° countersinks** |
+| **V7 · Desk Grommet** | Finishes round cable pass-through holes | Round grommet (`Ø 35–80 mm`, desk thickness `15–45 mm`, flange `6–14 mm`) with open C-slot for plugs — prints upside down on its trim ring (`Z = 0`, support-free) |
 
-## 3D-Druck-Hinweise
+## 3D Printing Tips
 
-Alle exportierten STL-Dateien liegen bereits in optimaler, **support-freier** Druckorientierung flach auf `Z = 0`:
+Every exported STL is already oriented flat on `Z = 0` for **support-free FDM printing**:
 
-- **Material:** PLA oder PETG (PETG bietet bei **V1** mehr Elastizität beim Aufstecken auf die Tischkante)
-- **Schichthöhe:** `0.2 mm`
-- **Wandlinien (Perimeter):** `3–4`
+- **Material:** PLA or PETG (PETG gives **V1** extra flexibility for clamping onto desk edges)
+- **Layer height:** `0.2 mm`
+- **Perimeters / walls:** `3–4`
 - **Infill:** `15–25 %`
-- **Tipp:** Bei sehr langen **V2**-Segmenten (z. B. `> 150 mm`) im Slicer optional einen **Brim** für bessere Betthaftung aktivieren.
+- **Tip:** For very long **V2** modules (e.g. `> 150 mm`), consider enabling a **brim** in your slicer for better bed adhesion.
 
-> [!NOTE]
-> Die **V1–V7**-Geometrien nutzen 2D-Profil-Radien, Einführtrichter (`45°`), echte 90°-Senkungen (optional) und Teardrop-Bohrungen (`45°`), damit keine Stützstrukturen nötig sind und Klemmspalte maßhaltig bleiben.
-
-## Lokal starten & entwickeln
+## Local Development
 
 ```bash
 npm install
-npm run dev      # Lokaler Entwicklungsserver (Vite)
-npm test         # Unit-Tests (Vitest)
-npm run build    # TypeScript-Prüfung & Produktions-Build (dist/)
+npm run dev      # Start Vite dev server
+npm test         # Run unit tests (Vitest)
+npm run build    # Type-check & build production bundle (dist/)
 ```
 
-### Tech-Stack & Deployment
+### Tech Stack & Deployment
 
-- **Frontend:** TypeScript, HTML, CSS (Dark/Light/System-Theme)
-- **3D & Export:** Three.js (eigene watertight Seam-Merge- & Senkungs-Helfer, binärer STL- & Store-ZIP-Exporter)
+- **Frontend:** TypeScript, HTML, CSS (Dark/Light/System theme, built-in DE/EN i18n)
+- **3D & Export:** Three.js (watertight seam-merge & countersink helpers, binary STL & zero-dep STORE ZIP exporter)
 - **Build & Tests:** Vite, Vitest
-- **Hosting:** Automatischer Build & Deployment via **GitHub Actions** auf **GitHub Pages** (`.github/workflows/deploy-pages.yml`)
+- **Hosting:** Automated build & deploy via **GitHub Actions** to **GitHub Pages** (`.github/workflows/deploy-pages.yml`)

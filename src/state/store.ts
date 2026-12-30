@@ -1,3 +1,4 @@
+import { detectInitialLanguage, type Language } from '../core/i18n';
 import {
   applyQuickPreset,
   cloneDefaultParams,
@@ -18,11 +19,13 @@ export interface AppState {
   showBuildPlate: boolean;
   params: AllVariantParams;
   theme: ThemeChoice;
+  language: Language;
   mobileTab: MobileTab;
 }
 
 const STATE_KEY = 'kmg-state-v2';
 const THEME_KEY = 'ag-theme';
+const LANG_KEY = 'kmg-lang';
 const VALID_VARIANTS = new Set<string>(SINGLE_VARIANT_KEYS);
 
 type Listener = (state: AppState) => void;
@@ -53,7 +56,12 @@ function loadInitialTheme(): ThemeChoice {
   return 'dark';
 }
 
+function loadInitialLanguage(): Language {
+  return detectInitialLanguage(readStorage(LANG_KEY), window.navigator?.language);
+}
+
 function loadInitialState(): AppState {
+  const language = loadInitialLanguage();
   const fromHash = decodeStateFromHash(window.location.hash);
   if (fromHash) {
     return {
@@ -61,6 +69,7 @@ function loadInitialState(): AppState {
       showBuildPlate: true,
       params: fromHash.params,
       theme: loadInitialTheme(),
+      language,
       mobileTab: 'viewer',
     };
   }
@@ -70,6 +79,7 @@ function loadInitialState(): AppState {
     showBuildPlate: true,
     params: cloneDefaultParams(),
     theme: loadInitialTheme(),
+    language,
     mobileTab: 'viewer',
   };
 
@@ -84,6 +94,7 @@ function loadInitialState(): AppState {
       showBuildPlate: typeof obj.showBuildPlate === 'boolean' ? obj.showBuildPlate : true,
       params: sanitizeParams(obj.params),
       theme: loadInitialTheme(),
+      language,
       mobileTab: 'viewer',
     };
   } catch {
@@ -142,6 +153,12 @@ export class AppStore {
   setTheme(theme: ThemeChoice): void {
     this.state = { ...this.state, theme };
     writeStorage(THEME_KEY, theme);
+    this.emit();
+  }
+
+  setLanguage(language: Language): void {
+    this.state = { ...this.state, language };
+    writeStorage(LANG_KEY, language);
     this.emit();
   }
 

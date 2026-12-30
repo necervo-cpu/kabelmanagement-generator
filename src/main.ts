@@ -1,6 +1,7 @@
 import './styles/tokens.css';
 import './styles/layout.css';
 import { buildSceneGroup } from './core/geometry';
+import { applyTranslationsToDom, t, type Language } from './core/i18n';
 import { SINGLE_VARIANT_KEYS, type SingleVariantKey, type VariantKey } from './core/params';
 import { buildStlFilename, exportGroupToBinarySTL } from './core/stlExport';
 import { encodeStateToHash } from './core/urlState';
@@ -31,7 +32,7 @@ function applyThemeToDocument(choice: ThemeChoice): void {
 
 function mustEl<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id);
-  if (!el) throw new Error(`Fehlendes UI-Element: #${id}`);
+  if (!el) throw new Error(`Missing UI element: #${id}`);
   return el as T;
 }
 
@@ -59,7 +60,7 @@ function showToast(el: HTMLElement, message: string): void {
 }
 
 function boot(): void {
-  const appVersion = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '1.1.2';
+  const appVersion = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '1.2.0';
   mustEl('app-version-label').textContent = `v${appVersion}`;
 
   const appShell = mustEl('app-shell');
@@ -77,6 +78,7 @@ function boot(): void {
 
   const store = new AppStore();
   applyThemeToDocument(store.getState().theme);
+  applyTranslationsToDom(store.getState().language);
 
   const viewport = new ViewportController(
     mustEl<HTMLCanvasElement>('three-canvas'),
@@ -97,10 +99,19 @@ function boot(): void {
       applyThemeToDocument(choice);
       viewport.syncThemeBackground();
     },
+    onLanguageChange: (lang) => {
+      store.setLanguage(lang);
+      applyTranslationsToDom(lang);
+      renderPresetsBar(presetsDesktop, lang, handlePreset);
+      renderPresetsBar(presetsMobile, lang, handlePreset);
+      renderState(store.getState(), true);
+    },
   });
   settings.setActiveThemeChoice(store.getState().theme);
+  settings.setActiveLanguage(store.getState().language);
 
   let prevVariant: VariantKey | null = null;
+  let prevLang: Language | null = null;
   let lastBuildDims = { sizeX: 0, sizeY: 0, sizeZ: 0 };
 
   const renderState = (state: AppState, forceParamsRebuild: boolean): void => {
@@ -110,20 +121,30 @@ function boot(): void {
     plateToggleBtn.setAttribute('aria-pressed', state.showBuildPlate ? 'true' : 'false');
 
     const variantChanged = prevVariant !== state.activeVariant;
+    const langChanged = prevLang !== state.language;
     prevVariant = state.activeVariant;
+    prevLang = state.language;
 
-    renderVariantList(variantsDesktop, state.activeVariant, (v) => store.setActiveVariant(v), true);
+    renderVariantList(
+      variantsDesktop,
+      state.activeVariant,
+      state.language,
+      (v) => store.setActiveVariant(v),
+      true,
+    );
     renderVariantList(
       variantsMobile,
       state.activeVariant,
+      state.language,
       (v) => {
         store.setActiveVariant(v);
         store.setMobileTab('viewer');
+        window.requestAnimationFrame(() => viewport.forceResize());
       },
       false,
     );
 
-    if (forceParamsRebuild || variantChanged) {
+    if (forceParamsRebuild || variantChanged || langChanged) {
       const handleParamChange = (v: SingleVariantKey, field: string, value: number): void => {
         store.updateParam(v, field, value);
       };
@@ -135,8 +156,8 @@ function boot(): void {
     viewport.setSceneGroup(built.group, variantChanged);
     lastBuildDims = built.partDimensions;
 
-    renderDimensionsBadge(fitDesktop, lastBuildDims);
-    renderDimensionsBadge(fitMobile, lastBuildDims);
+    renderDimensionsBadge(fitDesktop, lastBuildDims, state.language);
+    renderDimensionsBadge(fitMobile, lastBuildDims, state.language);
     hudDims.textContent = `${lastBuildDims.sizeX.toFixed(1)} × ${lastBuildDims.sizeZ.toFixed(1)} × ${lastBuildDims.sizeY.toFixed(1)} mm`;
 
     const tabBtns = document.querySelectorAll<HTMLButtonElement>('.tab-btn[data-tab]');
@@ -154,10 +175,10 @@ function boot(): void {
   const handlePreset = (presetId: string): void => {
     store.applyPreset(presetId);
     renderState(store.getState(), true);
-    showToast(toastEl, 'Schnell-Preset übernommen');
+    showToast(toastEl, t(store.getState().language, 'toastPresetApplied'));
   };
-  renderPresetsBar(presetsDesktop, handlePreset);
-  renderPresetsBar(presetsMobile, handlePreset);
+  renderPresetsBar(presetsDesktop, store.getState().language, handlePreset);
+  renderPresetsBar(presetsMobile, store.getState().language, handlePreset);
 
   store.subscribe((next) => renderState(next, false));
   renderState(store.getState(), true);
@@ -183,14 +204,14 @@ function boot(): void {
     store.setShowBuildPlate(!store.getState().showBuildPlate);
   });
 
-  // STL export buttons (never includes the build plate)
+  // STL export buttons (never includes the reference grid)
   const doExport = (): void => {
     const group = viewport.getCurrentGroup();
     if (!group) return;
     const buffer = exportGroupToBinarySTL(group);
     const filename = buildStlFilename(store.getState().activeVariant);
     triggerDownload(buffer, filename);
-    showToast(toastEl, `Exportiert: ${filename}`);
+    showToast(toastEl, `${t(store.getState().language, 'toastExported')}: ${filename}`);
   };
   mustEl('btn-export-stl-desktop').addEventListener('click', doExport);
   mustEl('btn-export-stl-mobile').addEventListener('click', doExport);
@@ -205,7 +226,7 @@ function boot(): void {
     });
     const zipBuf = buildZipArchive(entries);
     triggerDownload(zipBuf, 'kabelmanagement-alle-7-varianten.zip', 'application/zip');
-    showToast(toastEl, 'ZIP mit 7 Einzel-STLs exportiert');
+    showToast(toastEl, t(store.getState().language, 'toastZipExported'));
   };
   mustEl('btn-export-zip-desktop').addEventListener('click', doZipExport);
   mustEl('btn-export-zip-mobile').addEventListener('click', doZipExport);
@@ -218,9 +239,9 @@ function boot(): void {
     const fullUrl = window.location.href;
     try {
       await navigator.clipboard.writeText(fullUrl);
-      showToast(toastEl, 'Konfigurations-Link kopiert');
+      showToast(toastEl, t(s.language, 'toastLinkCopied'));
     } catch {
-      showToast(toastEl, 'Link in Adresszeile aktualisiert');
+      showToast(toastEl, t(s.language, 'toastLinkUpdated'));
     }
   };
   mustEl('btn-share-link').addEventListener('click', () => {
@@ -236,7 +257,7 @@ function boot(): void {
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
     }
     renderState(store.getState(), true);
-    showToast(toastEl, 'Standardwerte wiederhergestellt');
+    showToast(toastEl, t(store.getState().language, 'toastReset'));
   };
   mustEl('btn-reset-desktop').addEventListener('click', doReset);
   mustEl('btn-reset-mobile').addEventListener('click', doReset);
