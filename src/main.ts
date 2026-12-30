@@ -1,10 +1,17 @@
 import './styles/tokens.css';
 import './styles/layout.css';
 import { buildSceneGroup } from './core/geometry';
-import { type SingleVariantKey, type VariantKey } from './core/params';
+import { SINGLE_VARIANT_KEYS, type SingleVariantKey, type VariantKey } from './core/params';
 import { buildStlFilename, exportGroupToBinarySTL } from './core/stlExport';
+import { encodeStateToHash } from './core/urlState';
+import { buildZipArchive } from './core/zipExport';
 import { AppStore, type AppState, type MobileTab, type ThemeChoice } from './state/store';
-import { renderDimensionsBadge, renderParamsPanel, renderVariantList } from './ui/controls';
+import {
+  renderDimensionsBadge,
+  renderParamsPanel,
+  renderPresetsBar,
+  renderVariantList,
+} from './ui/controls';
 import { SettingsModalController } from './ui/settingsModal';
 import { ViewportController, type CameraPreset } from './ui/viewport';
 
@@ -28,8 +35,8 @@ function mustEl<T extends HTMLElement>(id: string): T {
   return el as T;
 }
 
-function triggerDownload(buffer: ArrayBuffer, filename: string): void {
-  const blob = new Blob([buffer], { type: 'model/stl' });
+function triggerDownload(buffer: ArrayBuffer, filename: string, mime = 'model/stl'): void {
+  const blob = new Blob([buffer], { type: mime });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
@@ -40,21 +47,26 @@ function triggerDownload(buffer: ArrayBuffer, filename: string): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+let toastTimer: number | null = null;
 function showToast(el: HTMLElement, message: string): void {
   el.textContent = message;
   el.hidden = false;
-  window.setTimeout(() => {
+  if (toastTimer !== null) window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => {
     el.hidden = true;
+    toastTimer = null;
   }, 2400);
 }
 
 function boot(): void {
-  const appVersion = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '1.0.0';
+  const appVersion = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '1.1.0';
   mustEl('app-version-label').textContent = `v${appVersion}`;
 
   const appShell = mustEl('app-shell');
   const variantsDesktop = mustEl('variants-container-desktop');
   const variantsMobile = mustEl('variants-container-mobile');
+  const presetsDesktop = mustEl('presets-container-desktop');
+  const presetsMobile = mustEl('presets-container-mobile');
   const paramsDesktop = mustEl('params-container-desktop');
   const paramsMobile = mustEl('params-container-mobile');
   const fitDesktop = mustEl('fit-badge-desktop');
@@ -100,11 +112,16 @@ function boot(): void {
     const variantChanged = prevVariant !== state.activeVariant;
     prevVariant = state.activeVariant;
 
-    renderVariantList(variantsDesktop, state.activeVariant, (v) => store.setActiveVariant(v));
-    renderVariantList(variantsMobile, state.activeVariant, (v) => {
-      store.setActiveVariant(v);
-      store.setMobileTab('viewer');
-    });
+    renderVariantList(variantsDesktop, state.activeVariant, (v) => store.setActiveVariant(v), true);
+    renderVariantList(
+      variantsMobile,
+      state.activeVariant,
+      (v) => {
+        store.setActiveVariant(v);
+        store.setMobileTab('viewer');
+      },
+      false,
+    );
 
     if (forceParamsRebuild || variantChanged) {
       const handleParamChange = (v: SingleVariantKey, field: string, value: number): void => {
@@ -133,6 +150,14 @@ function boot(): void {
       }
     }
   };
+
+  const handlePreset = (presetId: string): void => {
+    store.applyPreset(presetId);
+    renderState(store.getState(), true);
+    showToast(toastEl, 'Schnell-Preset übernommen');
+  };
+  renderPresetsBar(presetsDesktop, handlePreset);
+  renderPresetsBar(presetsMobile, handlePreset);
 
   store.subscribe((next) => renderState(next, false));
   renderState(store.getState(), true);
@@ -170,8 +195,43 @@ function boot(): void {
   mustEl('btn-export-stl-desktop').addEventListener('click', doExport);
   mustEl('btn-export-stl-mobile').addEventListener('click', doExport);
 
+  // Export all 7 variants as separate STLs inside one ZIP archive
+  const doZipExport = (): void => {
+    const currentParams = store.getState().params;
+    const entries = SINGLE_VARIANT_KEYS.map((key) => {
+      const built = buildSceneGroup(currentParams, key, false);
+      const stlBuf = exportGroupToBinarySTL(built.group);
+      return { name: buildStlFilename(key), data: new Uint8Array(stlBuf) };
+    });
+    const zipBuf = buildZipArchive(entries);
+    triggerDownload(zipBuf, 'kabelmanagement-alle-7-varianten.zip', 'application/zip');
+    showToast(toastEl, 'ZIP mit 7 Einzel-STLs exportiert');
+  };
+  mustEl('btn-export-zip-desktop').addEventListener('click', doZipExport);
+  mustEl('btn-export-zip-mobile').addEventListener('click', doZipExport);
+
+  // Share configuration link via URL hash
+  const doShareLink = async (): Promise<void> => {
+    const s = store.getState();
+    const hash = encodeStateToHash(s.activeVariant, s.params);
+    window.history.replaceState(null, '', hash);
+    const fullUrl = window.location.href;
+    try {
+      await navigator.clipboard.writeText(fullUrl);
+      showToast(toastEl, 'Konfigurations-Link kopiert');
+    } catch {
+      showToast(toastEl, 'Link in Adresszeile aktualisiert');
+    }
+  };
+  mustEl('btn-share-link').addEventListener('click', () => {
+    void doShareLink();
+  });
+
   const doReset = (): void => {
     store.resetParams();
+    if (window.location.hash.startsWith('#cfg=')) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
     renderState(store.getState(), true);
     showToast(toastEl, 'Standardwerte wiederhergestellt');
   };

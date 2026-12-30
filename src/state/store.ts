@@ -1,11 +1,14 @@
 import {
+  applyQuickPreset,
   cloneDefaultParams,
   sanitizeParams,
   sanitizeVariantParams,
+  SINGLE_VARIANT_KEYS,
   type AllVariantParams,
   type SingleVariantKey,
   type VariantKey,
 } from '../core/params';
+import { decodeStateFromHash } from '../core/urlState';
 
 export type ThemeChoice = 'dark' | 'light' | 'system';
 export type MobileTab = 'viewer' | 'variants' | 'params';
@@ -18,8 +21,9 @@ export interface AppState {
   mobileTab: MobileTab;
 }
 
-const STATE_KEY = 'kmg-state-v1';
+const STATE_KEY = 'kmg-state-v2';
 const THEME_KEY = 'ag-theme';
+const VALID_VARIANTS = new Set<string>(['all', ...SINGLE_VARIANT_KEYS]);
 
 type Listener = (state: AppState) => void;
 
@@ -40,7 +44,7 @@ function writeStorage(key: string, value: string): void {
 }
 
 function isVariantKey(val: unknown): val is VariantKey {
-  return val === 'all' || val === 'v1' || val === 'v2' || val === 'v3' || val === 'v4';
+  return typeof val === 'string' && VALID_VARIANTS.has(val);
 }
 
 function loadInitialTheme(): ThemeChoice {
@@ -50,6 +54,17 @@ function loadInitialTheme(): ThemeChoice {
 }
 
 function loadInitialState(): AppState {
+  const fromHash = decodeStateFromHash(window.location.hash);
+  if (fromHash) {
+    return {
+      activeVariant: fromHash.activeVariant,
+      showBuildPlate: true,
+      params: fromHash.params,
+      theme: loadInitialTheme(),
+      mobileTab: 'viewer',
+    };
+  }
+
   const defaults: AppState = {
     activeVariant: 'all',
     showBuildPlate: true,
@@ -141,6 +156,14 @@ export class AppStore {
         ...this.state.params,
         [variant]: nextVariant,
       },
+    };
+    this.emit();
+  }
+
+  applyPreset(presetId: string): void {
+    this.state = {
+      ...this.state,
+      params: applyQuickPreset(this.state.params, presetId),
     };
     this.emit();
   }

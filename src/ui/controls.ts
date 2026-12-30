@@ -1,5 +1,7 @@
 import {
   PARAM_FIELDS,
+  QUICK_PRESETS,
+  SINGLE_VARIANT_KEYS,
   VARIANT_LIST,
   type SingleVariantKey,
   type VariantKey,
@@ -17,17 +19,46 @@ function clearElement(el: HTMLElement): void {
   }
 }
 
+export function renderPresetsBar(
+  container: HTMLElement,
+  onApplyPreset: (presetId: string) => void,
+): void {
+  clearElement(container);
+  for (const preset of QUICK_PRESETS) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'preset-chip';
+    btn.addEventListener('click', () => onApplyPreset(preset.id));
+
+    const icon = document.createElement('span');
+    icon.className = 'material-symbols-rounded';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = preset.icon;
+
+    const label = document.createElement('span');
+    label.textContent = preset.label;
+
+    btn.append(icon, label);
+    container.appendChild(btn);
+  }
+}
+
 export function renderVariantList(
   container: HTMLElement,
   activeVariant: VariantKey,
   onSelect: (variant: VariantKey) => void,
+  compact = false,
 ): void {
   clearElement(container);
   for (const meta of VARIANT_LIST) {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `variant-item${meta.key === activeVariant ? ' is-active' : ''}`;
+    btn.className = `variant-item${compact ? ' is-compact' : ''}${meta.key === activeVariant ? ' is-active' : ''}`;
     btn.setAttribute('aria-pressed', meta.key === activeVariant ? 'true' : 'false');
+    if (compact) {
+      btn.title = `${meta.title} – ${meta.description}`;
+      btn.setAttribute('aria-label', `${meta.title}: ${meta.description}`);
+    }
 
     const icon = document.createElement('span');
     icon.className = 'material-symbols-rounded';
@@ -39,13 +70,16 @@ export function renderVariantList(
 
     const title = document.createElement('span');
     title.className = 'variant-item-title';
-    title.textContent = meta.title;
+    title.textContent = compact ? meta.shortTitle : meta.title;
+    textWrap.appendChild(title);
 
-    const desc = document.createElement('span');
-    desc.className = 'variant-item-desc';
-    desc.textContent = meta.description;
+    if (!compact) {
+      const desc = document.createElement('span');
+      desc.className = 'variant-item-desc';
+      desc.textContent = meta.description;
+      textWrap.appendChild(desc);
+    }
 
-    textWrap.append(title, desc);
     btn.append(icon, textWrap);
     btn.addEventListener('click', () => onSelect(meta.key));
     container.appendChild(btn);
@@ -60,7 +94,7 @@ export function renderParamsPanel(
   clearElement(container);
 
   const variantsToShow: SingleVariantKey[] =
-    state.activeVariant === 'all' ? ['v1', 'v2', 'v3', 'v4'] : [state.activeVariant];
+    state.activeVariant === 'all' ? SINGLE_VARIANT_KEYS : [state.activeVariant];
 
   for (const variantKey of variantsToShow) {
     const meta = VARIANT_LIST.find((v) => v.key === variantKey);
@@ -74,6 +108,38 @@ export function renderParamsPanel(
 
     const currentValues = state.params[variantKey] as unknown as Record<string, number>;
     for (const field of PARAM_FIELDS[variantKey]) {
+      if (field.kind === 'toggle') {
+        const row = document.createElement('div');
+        row.className = 'param-toggle-row';
+
+        const label = document.createElement('span');
+        label.className = 'param-label';
+        label.textContent = field.label;
+
+        const isChecked = (currentValues[field.key] ?? 0) >= 1;
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = `switch-btn${isChecked ? ' is-on' : ''}`;
+        toggleBtn.setAttribute('role', 'switch');
+        toggleBtn.setAttribute('aria-checked', isChecked ? 'true' : 'false');
+        toggleBtn.setAttribute('aria-label', field.label);
+
+        const knob = document.createElement('span');
+        knob.className = 'switch-knob';
+        toggleBtn.appendChild(knob);
+
+        toggleBtn.addEventListener('click', () => {
+          const next = toggleBtn.getAttribute('aria-checked') === 'true' ? 0 : 1;
+          toggleBtn.classList.toggle('is-on', next === 1);
+          toggleBtn.setAttribute('aria-checked', next === 1 ? 'true' : 'false');
+          onChangeParam(variantKey, field.key, next);
+        });
+
+        row.append(label, toggleBtn);
+        group.appendChild(row);
+        continue;
+      }
+
       const row = document.createElement('div');
       row.className = 'param-row';
 

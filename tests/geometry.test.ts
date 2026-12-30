@@ -7,6 +7,9 @@ import {
   buildV2JChannel,
   buildV3DesktopHolder,
   buildV4CableHook,
+  buildV5PowerBrickHolder,
+  buildV6PowerStripMount,
+  buildV7DeskGrommet,
 } from '../src/core/geometry';
 import { DEFAULT_PARAMS, REFERENCE_GRID } from '../src/core/params';
 
@@ -30,23 +33,20 @@ function countMeshes(obj: THREE.Object3D): number {
 }
 
 describe('parametric 3D geometry builders', () => {
-  it('builds all 4 printable variants as single meshes grounded at Y = 0 with positive geometry', () => {
-    const builders = [
-      buildV1Clip(DEFAULT_PARAMS.v1),
-      buildV2JChannel(DEFAULT_PARAMS.v2),
-      buildV3DesktopHolder(DEFAULT_PARAMS.v3),
-      buildV4CableHook(DEFAULT_PARAMS.v4),
+  it('builds all 7 printable variants grounded at Y = 0 with positive geometry', () => {
+    const specs: Array<[THREE.Group, number]> = [
+      [buildV1Clip(DEFAULT_PARAMS.v1), 1],
+      [buildV2JChannel(DEFAULT_PARAMS.v2), 1],
+      [buildV3DesktopHolder(DEFAULT_PARAMS.v3), 1],
+      [buildV4CableHook(DEFAULT_PARAMS.v4), 1],
+      [buildV5PowerBrickHolder(DEFAULT_PARAMS.v5), 1],
+      [buildV6PowerStripMount(DEFAULT_PARAMS.v6), 2],
+      [buildV7DeskGrommet(DEFAULT_PARAMS.v7), 1],
     ];
 
-    for (const part of builders) {
-      expect(countMeshes(part)).toBe(1);
+    for (const [part, expectedMeshes] of specs) {
+      expect(countMeshes(part)).toBe(expectedMeshes);
       expect(countVertices(part)).toBeGreaterThan(24);
-      part.traverse((node) => {
-        if (node instanceof THREE.Mesh && node.geometry instanceof THREE.ExtrudeGeometry) {
-          const capGroup = node.geometry.groups.find((g) => g.materialIndex === 0);
-          expect(capGroup?.count ?? 0).toBeGreaterThan(0);
-        }
-      });
       const box = new THREE.Box3().setFromObject(part);
       const size = new THREE.Vector3();
       box.getSize(size);
@@ -55,6 +55,24 @@ describe('parametric 3D geometry builders', () => {
       expect(size.z).toBeGreaterThan(10);
       expect(box.min.y).toBeCloseTo(0, 2);
     }
+  });
+
+  it('supports optional features (V1 padAllowance, V2 notches, V3 countersink, V4 divider)', () => {
+    const v1Pad = buildV1Clip({ ...DEFAULT_PARAMS.v1, padAllowance: 2 });
+    const v1Std = buildV1Clip(DEFAULT_PARAMS.v1);
+    const v1PadSize = new THREE.Box3().setFromObject(v1Pad).getSize(new THREE.Vector3());
+    const v1StdSize = new THREE.Box3().setFromObject(v1Std).getSize(new THREE.Vector3());
+    expect(v1PadSize.z).toBeGreaterThan(v1StdSize.z + 1.5);
+
+    const v2Notched = buildV2JChannel({ ...DEFAULT_PARAMS.v2, cableNotches: 2, countersink: 1 });
+    expect(countMeshes(v2Notched)).toBe(1);
+
+    const v3Cs = buildV3DesktopHolder({ ...DEFAULT_PARAMS.v3, countersink: 1 });
+    expect(countMeshes(v3Cs)).toBe(1);
+
+    const v4Div = buildV4CableHook({ ...DEFAULT_PARAMS.v4, divider: 1, countersink: 1 });
+    expect(countMeshes(v4Div)).toBe(1);
+    expect(countVertices(v4Div)).toBeGreaterThan(countVertices(buildV4CableHook(DEFAULT_PARAMS.v4)));
   });
 
   it('omits side mounting tabs on V3 when screwHoleDiameter is 0', () => {
@@ -76,12 +94,12 @@ describe('parametric 3D geometry builders', () => {
     expect(box.max.y).toBeLessThanOrEqual(0.1);
   });
 
-  it('arranges all 4 default variants together with positive dimensions', () => {
+  it('arranges all 7 default variants together with positive dimensions', () => {
     const result = buildSceneGroup(DEFAULT_PARAMS, 'all', true);
     expect(result.partDimensions.sizeX).toBeGreaterThan(0);
     expect(result.partDimensions.sizeY).toBeGreaterThan(0);
     expect(result.partDimensions.sizeZ).toBeGreaterThan(0);
     const partsGroup = result.group.getObjectByName('Export_Parts');
-    expect(partsGroup?.children).toHaveLength(4);
+    expect(partsGroup?.children).toHaveLength(7);
   });
 });

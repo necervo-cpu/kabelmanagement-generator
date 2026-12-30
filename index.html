@@ -71,7 +71,9 @@
         </nav>
 
         <section class="sidebar-section sidebar-scroll" aria-label="Parameter">
-          <h2 class="section-label">Parameter</h2>
+          <h2 class="section-label">Schnell-Presets</h2>
+          <div id="presets-container-desktop" class="presets-bar"></div>
+          <h2 class="section-label section-label-spaced">Parameter</h2>
           <div id="params-container-desktop" class="params-stack"></div>
         </section>
 
@@ -82,13 +84,23 @@
               <span class="material-symbols-rounded" aria-hidden="true">download</span>
               <span>STL exportieren</span>
             </button>
-            <button type="button" class="btn btn-ghost" id="btn-reset-desktop" title="Standardwerte wiederherstellen">
-              <span class="material-symbols-rounded" aria-hidden="true">restart_alt</span>
-              <span>Zurücksetzen</span>
-            </button>
+            <div class="footer-actions-row-3">
+              <button type="button" class="btn btn-secondary btn-compact" id="btn-export-zip-desktop" title="Alle 7 Varianten als einzelne STLs im ZIP-Archiv">
+                <span class="material-symbols-rounded" aria-hidden="true">folder_zip</span>
+                <span>ZIP</span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-compact" id="btn-share-link" title="Aktuelle Konfiguration als Link kopieren">
+                <span class="material-symbols-rounded" aria-hidden="true">share</span>
+                <span>Link</span>
+              </button>
+              <button type="button" class="btn btn-ghost btn-compact" id="btn-reset-desktop" title="Standardwerte wiederherstellen" aria-label="Standardwerte wiederherstellen">
+                <span class="material-symbols-rounded" aria-hidden="true">restart_alt</span>
+                <span>Reset</span>
+              </button>
+            </div>
           </div>
           <div class="version-footnote">
-            <span id="app-version-label" class="tabular-nums">v1.0.2</span>
+            <span id="app-version-label" class="tabular-nums">v1.1.0</span>
           </div>
         </div>
       </aside>
@@ -145,10 +157,16 @@
 
             <div class="mobile-quick-bar">
               <div id="fit-badge-mobile" class="fit-badge" role="status" aria-live="polite"></div>
-              <button type="button" class="btn btn-primary" id="btn-export-stl-mobile">
-                <span class="material-symbols-rounded" aria-hidden="true">download</span>
-                <span>STL herunterladen</span>
-              </button>
+              <div class="mobile-quick-actions">
+                <button type="button" class="btn btn-primary" id="btn-export-stl-mobile">
+                  <span class="material-symbols-rounded" aria-hidden="true">download</span>
+                  <span>STL</span>
+                </button>
+                <button type="button" class="btn btn-secondary" id="btn-export-zip-mobile" aria-label="Alle 7 Varianten als ZIP exportieren">
+                  <span class="material-symbols-rounded" aria-hidden="true">folder_zip</span>
+                  <span>ZIP</span>
+                </button>
+              </div>
             </div>
           </section>
 
@@ -167,6 +185,7 @@
                 <span>Reset</span>
               </button>
             </div>
+            <div id="presets-container-mobile" class="presets-bar"></div>
             <div id="params-container-mobile" class="params-stack"></div>
           </section>
         </div>
@@ -233,7 +252,7 @@
             <div class="info-card">
               <div class="info-row">
                 <span class="info-key">Version</span>
-                <span class="info-val tabular-nums" id="settings-version">v1.0.2</span>
+                <span class="info-val tabular-nums" id="settings-version">v1.1.0</span>
               </div>
               <div class="info-row">
                 <span class="info-key">Build-Datum</span>

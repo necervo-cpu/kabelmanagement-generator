@@ -340,3 +340,154 @@ export function stripCoplanarRectAndMerge(parts: MergePart[]): THREE.BufferGeome
   merged.computeVertexNormals();
   return merged;
 }
+
+export interface FlangeHoleSpec {
+  cx: number;
+  cy: number;
+  radius: number;
+  teardrop?: boolean;
+}
+
+function sampleHoleRing(
+  spec: FlangeHoleSpec,
+  radius: number,
+  segments = 24,
+): THREE.Vector2[] {
+  const pts: THREE.Vector2[] = [];
+  if (spec.teardrop) {
+    const aRight = Math.PI / 4;
+    pts.push(new THREE.Vector2(spec.cx, spec.cy + radius * Math.SQRT2));
+    pts.push(new THREE.Vector2(spec.cx + radius * Math.cos(aRight), spec.cy + radius * Math.sin(aRight)));
+    for (let i = 1; i <= segments; i++) {
+      const a = aRight - ((3 * Math.PI) / 2) * (i / segments);
+      pts.push(new THREE.Vector2(spec.cx + radius * Math.cos(a), spec.cy + radius * Math.sin(a)));
+    }
+    return pts;
+  }
+  for (let i = 0; i < segments; i++) {
+    const a = -(i / segments) * Math.PI * 2;
+    pts.push(new THREE.Vector2(spec.cx + radius * Math.cos(a), spec.cy + radius * Math.sin(a)));
+  }
+  return pts;
+}
+
+function pushTri(
+  out: number[],
+  ax: number, ay: number, az: number,
+  bx: number, by: number, bz: number,
+  cx: number, cy: number, cz: number,
+): void {
+  out.push(ax, ay, az, bx, by, bz, cx, cy, cz);
+}
+
+function pushQuad(
+  out: number[],
+  ax: number, ay: number, az: number,
+  bx: number, by: number, bz: number,
+  cx: number, cy: number, cz: number,
+  dx: number, dy: number, dz: number,
+): void {
+  pushTri(out, ax, ay, az, bx, by, bz, cx, cy, cz);
+  pushTri(out, ax, ay, az, cx, cy, cz, dx, dy, dz);
+}
+
+/**
+ * Builds a watertight mounting flange lying in XY extruded along Z in [0, thickness].
+ * Supports round or +Y-oriented 45° teardrop through-holes and optional true 90° countersinks
+ * on the screw-head face (z = thickness).
+ */
+export function buildFlangeWithHoles(
+  outerPts: Array<{ x: number; y: number }>,
+  thickness: number,
+  holes: FlangeHoleSpec[],
+  countersink: boolean,
+  segments = 24,
+): THREE.BufferGeometry {
+  if (!countersink || holes.length === 0) {
+    const shape = new THREE.Shape();
+    shape.moveTo(outerPts[0].x, outerPts[0].y);
+    for (let i = 1; i < outerPts.length; i++) {
+      shape.lineTo(outerPts[i].x, outerPts[i].y);
+    }
+    shape.closePath();
+    for (const h of holes) {
+      if (h.teardrop) {
+        shape.holes.push(createTeardropHolePath(h.cx, h.cy, h.radius, segments));
+      } else {
+        const p = new THREE.Path();
+        p.absarc(h.cx, h.cy, h.radius, 0, Math.PI * 2, true);
+        shape.holes.push(p);
+      }
+    }
+    return new THREE.ExtrudeGeometry(shape, {
+      depth: thickness,
+      steps: 1,
+      bevelEnabled: false,
+      curveSegments: segments,
+    });
+  }
+
+  const contour = outerPts.map((p) => new THREE.Vector2(p.x, p.y));
+  const holeData = holes.map((h) => {
+    const csDepth = Math.min(thickness * 0.55, h.radius * 0.85);
+    return {
+      inner: sampleHoleRing(h, h.radius, segments),
+      outer: sampleHoleRing(h, h.radius + csDepth, segments),
+      zMid: thickness - csDepth,
+    };
+  });
+
+  const positions: number[] = [];
+
+  // Back cap at z = 0 (normals -Z)
+  const backVerts = [...contour, ...holeData.flatMap((h) => h.inner)];
+  const backTris = THREE.ShapeUtils.triangulateShape(
+    contour,
+    holeData.map((h) => h.inner),
+  );
+  for (const [a, b, c] of backTris) {
+    const va = backVerts[a];
+    const vb = backVerts[b];
+    const vc = backVerts[c];
+    pushTri(positions, va.x, va.y, 0, vc.x, vc.y, 0, vb.x, vb.y, 0);
+  }
+
+  // Front cap at z = thickness (normals +Z, widened for countersinks)
+  const frontVerts = [...contour, ...holeData.flatMap((h) => h.outer)];
+  const frontTris = THREE.ShapeUtils.triangulateShape(
+    contour,
+    holeData.map((h) => h.outer),
+  );
+  for (const [a, b, c] of frontTris) {
+    const va = frontVerts[a];
+    const vb = frontVerts[b];
+    const vc = frontVerts[c];
+    pushTri(positions, va.x, va.y, thickness, vb.x, vb.y, thickness, vc.x, vc.y, thickness);
+  }
+
+  // Outer perimeter wall (contour is CCW -> outward normals)
+  for (let i = 0; i < contour.length; i++) {
+    const p0 = contour[i];
+    const p1 = contour[(i + 1) % contour.length];
+    pushQuad(positions, p0.x, p0.y, 0, p1.x, p1.y, 0, p1.x, p1.y, thickness, p0.x, p0.y, thickness);
+  }
+
+  // Hole straight barrel + 90° conical countersink chamfer (rings are CW)
+  for (const h of holeData) {
+    const m = h.inner.length;
+    for (let i = 0; i < m; i++) {
+      const next = (i + 1) % m;
+      const in0 = h.inner[i];
+      const in1 = h.inner[next];
+      const out0 = h.outer[i];
+      const out1 = h.outer[next];
+      pushQuad(positions, in0.x, in0.y, 0, in1.x, in1.y, 0, in1.x, in1.y, h.zMid, in0.x, in0.y, h.zMid);
+      pushQuad(positions, in0.x, in0.y, h.zMid, in1.x, in1.y, h.zMid, out1.x, out1.y, thickness, out0.x, out0.y, thickness);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.computeVertexNormals();
+  return geo;
+}

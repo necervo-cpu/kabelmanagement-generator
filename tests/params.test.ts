@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  applyQuickPreset,
   DEFAULT_PARAMS,
   sanitizeParams,
   sanitizeVariantParams,
@@ -15,12 +16,14 @@ describe('params sanitization and bounds', () => {
   it('clamps extreme, negative, and NaN values safely', () => {
     const v1 = sanitizeVariantParams('v1', {
       deskThickness: 999,
+      padAllowance: 5,
       cableCount: 0,
       cableDiameter: -5,
       wallThickness: Number.NaN,
       depth: 100,
     });
     expect(v1.deskThickness).toBe(45);
+    expect(v1.padAllowance).toBe(2);
     expect(v1.cableCount).toBe(2);
     expect(v1.cableDiameter).toBe(4);
     expect(v1.wallThickness).toBe(DEFAULT_PARAMS.v1.wallThickness);
@@ -54,6 +57,31 @@ describe('params sanitization and bounds', () => {
       height: 12,
     });
     expect(v3.height).toBeGreaterThanOrEqual(16);
+  });
+
+  it('clamps V7 grommet cableSlotWidth inside the inner bore', () => {
+    const v7 = sanitizeVariantParams('v7', {
+      holeDiameter: 35,
+      wallThickness: 5,
+      cableSlotWidth: 40,
+    });
+    expect(v7.cableSlotWidth).toBeLessThanOrEqual(21);
+  });
+
+  it('normalizes toggle fields strictly to 0 or 1', () => {
+    const v4 = sanitizeVariantParams('v4', { divider: 0.9, countersink: -1 });
+    expect(v4.divider).toBe(1);
+    expect(v4.countersink).toBe(0);
+  });
+
+  it('applies quick presets across linked variants', () => {
+    const ikea = applyQuickPreset(DEFAULT_PARAMS, 'ikea-34');
+    expect(ikea.v1.deskThickness).toBe(34);
+    expect(ikea.v7.deskThickness).toBe(34);
+
+    const usbc = applyQuickPreset(DEFAULT_PARAMS, 'usbc');
+    expect(usbc.v1.cableDiameter).toBe(4.6);
+    expect(usbc.v3.cableDiameter).toBe(4.6);
   });
 
   it('ignores prototype pollution keys safely', () => {

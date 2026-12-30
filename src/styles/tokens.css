@@ -7,7 +7,7 @@
   --hp-radius-xl: 20px;
   --hp-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --hp-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, 'Segoe UI', Roboto, sans-serif;
-  --hp-sidebar-w: 320px;
+  --hp-sidebar-w: 356px;
   --hp-topbar-h: 56px;
   --hp-tabbar-h: 64px;
 }

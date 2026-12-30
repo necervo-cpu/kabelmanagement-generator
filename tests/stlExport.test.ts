@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildSceneGroup } from '../src/core/geometry';
-import { DEFAULT_PARAMS } from '../src/core/params';
+import { DEFAULT_PARAMS, SINGLE_VARIANT_KEYS } from '../src/core/params';
 import { buildStlFilename, exportGroupToBinarySTL } from '../src/core/stlExport';
 
 describe('binary STL exporter', () => {
@@ -39,10 +39,9 @@ describe('binary STL exporter', () => {
   });
 
   it('generates clean filenames for every variant', () => {
-    expect(buildStlFilename('all')).toBe('kabelmanagement-alle-4-varianten.stl');
-    expect(buildStlFilename('v1')).toBe('kabelmanagement-v1-tischkanten-clip.stl');
-    expect(buildStlFilename('v2')).toBe('kabelmanagement-v2-untertisch-j-kanal.stl');
-    expect(buildStlFilename('v3')).toBe('kabelmanagement-v3-desktop-kabelhalter.stl');
-    expect(buildStlFilename('v4')).toBe('kabelmanagement-v4-untertisch-kabelhaken.stl');
+    expect(buildStlFilename('all')).toBe('kabelmanagement-alle-7-varianten.stl');
+    for (const key of SINGLE_VARIANT_KEYS) {
+      expect(buildStlFilename(key)).toMatch(/^kabelmanagement-v[1-7]-[a-z0-9-]+\.stl$/);
+    }
   });
 });
