@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="de" data-hp-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#141416" id="meta-theme-color" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="KabelGen" />
+    <title>Kabelmanagement-Generator</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <script>
+      (function () {
+        var stored = null;
+        try {
+          stored = localStorage.getItem('ag-theme');
+        } catch (e) {
+          stored = null;
+        }
+        var theme = stored === 'light' || stored === 'dark' ? stored : 'dark';
+        if (stored === 'system' && window.matchMedia) {
+          theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        document.documentElement.setAttribute('data-hp-theme', theme);
+        var meta = document.getElementById('meta-theme-color');
+        if (meta) {
+          meta.setAttribute('content', theme === 'light' ? '#F5F5F5' : '#141416');
+        }
+      })();
+    </script>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"
+      />
+    </noscript>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-viewport">Direkt zur 3D-Vorschau</a>
+
+    <div class="app-shell" id="app-shell" data-mobile-tab="viewer">
+      <!-- Desktop Sidebar (>= 1024px) -->
+      <aside class="desktop-sidebar" aria-label="Steuerung und Varianten">
+        <div class="brand-row">
+          <span class="material-symbols-rounded brand-icon" aria-hidden="true">cable</span>
+          <div class="brand-text">
+            <h1 class="brand-title">KabelGen</h1>
+            <p class="brand-sub">Parametrischer 3D-Generator</p>
+          </div>
+          <button
+            type="button"
+            class="icon-btn"
+            id="btn-open-settings-desktop"
+            aria-label="Einstellungen öffnen"
+            title="Einstellungen"
+          >
+            <span class="material-symbols-rounded" aria-hidden="true">settings</span>
+          </button>
+        </div>
+
+        <nav class="sidebar-section" aria-label="Varianten">
+          <h2 class="section-label">Varianten</h2>
+          <div id="variants-container-desktop" class="variant-list"></div>
+        </nav>
+
+        <section class="sidebar-section sidebar-scroll" aria-label="Parameter">
+          <h2 class="section-label">Parameter</h2>
+          <div id="params-container-desktop" class="params-stack"></div>
+        </section>
+
+        <div class="sidebar-footer">
+          <div id="fit-badge-desktop" class="fit-badge" role="status" aria-live="polite"></div>
+          <div class="footer-actions">
+            <button type="button" class="btn btn-primary" id="btn-export-stl-desktop">
+              <span class="material-symbols-rounded" aria-hidden="true">download</span>
+              <span>STL exportieren</span>
+            </button>
+            <button type="button" class="btn btn-ghost" id="btn-reset-desktop" title="Standardwerte wiederherstellen">
+              <span class="material-symbols-rounded" aria-hidden="true">restart_alt</span>
+              <span>Zurücksetzen</span>
+            </button>
+          </div>
+          <div class="version-footnote">
+            <span id="app-version-label" class="tabular-nums">v1.0.1</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Mobile Top Bar (< 1024px) -->
+      <header class="mobile-topbar">
+        <div class="mobile-title-wrap">
+          <span class="material-symbols-rounded brand-icon" aria-hidden="true">cable</span>
+          <span class="mobile-title">KabelGen</span>
+        </div>
+        <button
+          type="button"
+          class="icon-btn"
+          id="btn-open-settings-mobile"
+          aria-label="Einstellungen öffnen"
+        >
+          <span class="material-symbols-rounded" aria-hidden="true">settings</span>
+        </button>
+      </header>
+
+      <!-- Main Content -->
+      <main class="main-area" id="main-viewport">
+        <div class="content-frame">
+          <!-- Viewer View -->
+          <section class="panel-viewer" aria-label="3D-Vorschau">
+            <div class="viewport-toolbar">
+              <div class="camera-presets" role="group" aria-label="Kamera-Ansichten">
+                <button type="button" class="chip-btn is-active" data-cam="iso">Iso</button>
+                <button type="button" class="chip-btn" data-cam="top">Oben</button>
+                <button type="button" class="chip-btn" data-cam="front">Vorne</button>
+                <button type="button" class="chip-btn" data-cam="reset" title="Ansicht zurücksetzen">
+                  <span class="material-symbols-rounded" aria-hidden="true">center_focus_strong</span>
+                </button>
+              </div>
+              <button
+                type="button"
+                class="chip-btn plate-toggle is-active"
+                id="btn-toggle-plate"
+                aria-pressed="true"
+              >
+                <span class="material-symbols-rounded" aria-hidden="true">grid_on</span>
+                <span>Raster</span>
+              </button>
+            </div>
+
+            <div class="viewport-stage" id="viewport-stage">
+              <canvas id="three-canvas" aria-label="Interaktive 3D-Vorschau des Kabelmanagements"></canvas>
+              <div class="viewport-hud" id="viewport-hud">
+                <div class="hud-dims tabular-nums" id="hud-dims">—</div>
+                <div class="hud-hint">Ziehen: Drehen · Scroll: Zoom · Rechtsklick: Verschieben</div>
+              </div>
+              <div class="viewport-toast" id="viewport-toast" role="status" aria-live="polite" hidden></div>
+            </div>
+
+            <div class="mobile-quick-bar">
+              <div id="fit-badge-mobile" class="fit-badge" role="status" aria-live="polite"></div>
+              <button type="button" class="btn btn-primary" id="btn-export-stl-mobile">
+                <span class="material-symbols-rounded" aria-hidden="true">download</span>
+                <span>STL herunterladen</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Mobile Variants Panel -->
+          <section class="panel-mobile panel-variants" aria-label="Varianten auswählen">
+            <h2 class="mobile-panel-title">Varianten</h2>
+            <div id="variants-container-mobile" class="variant-list"></div>
+          </section>
+
+          <!-- Mobile Params Panel -->
+          <section class="panel-mobile panel-params" aria-label="Parameter einstellen">
+            <div class="mobile-panel-header">
+              <h2 class="mobile-panel-title">Parameter</h2>
+              <button type="button" class="btn btn-ghost btn-compact" id="btn-reset-mobile">
+                <span class="material-symbols-rounded" aria-hidden="true">restart_alt</span>
+                <span>Reset</span>
+              </button>
+            </div>
+            <div id="params-container-mobile" class="params-stack"></div>
+          </section>
+        </div>
+      </main>
+
+      <!-- Mobile Bottom Tab Bar (< 1024px) -->
+      <nav class="bottom-tabbar" aria-label="Hauptnavigation">
+        <button type="button" class="tab-btn is-active" data-tab="viewer" aria-current="page">
+          <span class="material-symbols-rounded" aria-hidden="true">view_in_ar</span>
+          <span>3D-Vorschau</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="variants">
+          <span class="material-symbols-rounded" aria-hidden="true">category</span>
+          <span>Varianten</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="params">
+          <span class="material-symbols-rounded" aria-hidden="true">tune</span>
+          <span>Parameter</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Settings Modal / Bottom Sheet -->
+    <div class="overlay-backdrop" id="settings-backdrop" hidden>
+      <div
+        class="settings-dialog"
+        id="settings-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settings-title"
+      >
+        <div class="dialog-header">
+          <h2 id="settings-title" class="dialog-title">Einstellungen</h2>
+          <button
+            type="button"
+            class="icon-btn"
+            id="btn-close-settings"
+            aria-label="Einstellungen schließen"
+          >
+            <span class="material-symbols-rounded" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <div class="dialog-body">
+          <section class="settings-group">
+            <h3 class="section-label">Darstellung</h3>
+            <div class="segmented-control" role="radiogroup" aria-label="Farbschema">
+              <button type="button" class="seg-btn" role="radio" data-theme-choice="dark" aria-checked="true">
+                <span class="material-symbols-rounded" aria-hidden="true">dark_mode</span>
+                <span>Dunkel</span>
+              </button>
+              <button type="button" class="seg-btn" role="radio" data-theme-choice="light" aria-checked="false">
+                <span class="material-symbols-rounded" aria-hidden="true">light_mode</span>
+                <span>Hell</span>
+              </button>
+              <button type="button" class="seg-btn" role="radio" data-theme-choice="system" aria-checked="false">
+                <span class="material-symbols-rounded" aria-hidden="true">brightness_auto</span>
+                <span>System</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="settings-group">
+            <h3 class="section-label">App-Info und Updates</h3>
+            <div class="info-card">
+              <div class="info-row">
+                <span class="info-key">Version</span>
+                <span class="info-val tabular-nums" id="settings-version">v1.0.1</span>
+              </div>
+              <div class="info-row">
+                <span class="info-key">Build-Datum</span>
+                <span class="info-val tabular-nums" id="settings-build-date">2026-12-30</span>
+              </div>
+            </div>
+            <button type="button" class="btn btn-secondary" id="btn-check-update">
+              <span class="material-symbols-rounded" aria-hidden="true">sync</span>
+              <span>Nach Updates prüfen</span>
+            </button>
+            <p class="update-status" id="update-status" role="status" aria-live="polite"></p>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

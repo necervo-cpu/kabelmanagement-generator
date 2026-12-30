@@ -1,0 +1,10 @@
+{
+  "name": "Kabelmanagement Generator",
+  "short_name": "KabelGen",
+  "description": "Parametrischer 3D-Kabelmanagement-Generator mit STL-Export",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#141416",
+  "theme_color": "#141416",
+  "icons": []
+}

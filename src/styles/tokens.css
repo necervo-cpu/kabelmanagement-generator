@@ -1,0 +1,81 @@
+/* Hybrid Design System Tokens – Neutral-Grau + System-Blau */
+:root {
+  --hp-radius-xs: 6px;
+  --hp-radius-sm: 10px;
+  --hp-radius-md: 12px;
+  --hp-radius-lg: 16px;
+  --hp-radius-xl: 20px;
+  --hp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --hp-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --hp-sidebar-w: 320px;
+  --hp-topbar-h: 56px;
+  --hp-tabbar-h: 64px;
+}
+
+[data-hp-theme='dark'] {
+  color-scheme: dark;
+  --hp-surface: #141416;
+  --hp-surface-container-lowest: #101012;
+  --hp-surface-container-low: #1d1d20;
+  --hp-surface-container: #242427;
+  --hp-surface-container-high: #2c2c30;
+  --hp-surface-container-highest: #35353a;
+  --hp-surface-translucent: rgba(22, 22, 24, 0.86);
+
+  --hp-on-surface: #f5f5f5;
+  --hp-on-surface-variant: #a3a3a3;
+  --hp-outline: rgba(255, 255, 255, 0.16);
+  --hp-outline-variant: rgba(255, 255, 255, 0.09);
+  --hp-hover-bg: rgba(255, 255, 255, 0.07);
+
+  --color-system-accent: #0a84ff;
+  --color-system-accent-bg: rgba(10, 132, 255, 0.18);
+  --color-system-accent-border: rgba(10, 132, 255, 0.44);
+  --color-system-accent-fg: #82c2ff;
+  --color-system-accent-on-solid: #ffffff;
+
+  --hp-ok-bg: rgba(52, 211, 153, 0.16);
+  --hp-ok-fg: #6ee7b7;
+  --hp-ok-border: rgba(52, 211, 153, 0.36);
+
+  --hp-warn-bg: rgba(251, 146, 60, 0.18);
+  --hp-warn-fg: #fdba74;
+  --hp-warn-border: rgba(251, 146, 60, 0.4);
+
+  --hp-viewport-bg: #101012;
+  --hp-backdrop: rgba(0, 0, 0, 0.62);
+}
+
+[data-hp-theme='light'] {
+  color-scheme: light;
+  --hp-surface: #f5f5f5;
+  --hp-surface-container-lowest: #ffffff;
+  --hp-surface-container-low: #ffffff;
+  --hp-surface-container: #ededed;
+  --hp-surface-container-high: #e4e4e4;
+  --hp-surface-container-highest: #d9d9d9;
+  --hp-surface-translucent: rgba(255, 255, 255, 0.86);
+
+  --hp-on-surface: #171717;
+  --hp-on-surface-variant: #616161;
+  --hp-outline: rgba(0, 0, 0, 0.16);
+  --hp-outline-variant: rgba(0, 0, 0, 0.08);
+  --hp-hover-bg: rgba(0, 0, 0, 0.05);
+
+  --color-system-accent: #007aff;
+  --color-system-accent-bg: rgba(0, 122, 255, 0.15);
+  --color-system-accent-border: rgba(0, 122, 255, 0.36);
+  --color-system-accent-fg: #0058b8;
+  --color-system-accent-on-solid: #ffffff;
+
+  --hp-ok-bg: rgba(4, 120, 87, 0.12);
+  --hp-ok-fg: #047857;
+  --hp-ok-border: rgba(4, 120, 87, 0.32);
+
+  --hp-warn-bg: rgba(194, 65, 12, 0.12);
+  --hp-warn-fg: #c2410c;
+  --hp-warn-border: rgba(194, 65, 12, 0.32);
+
+  --hp-viewport-bg: #ededed;
+  --hp-backdrop: rgba(0, 0, 0, 0.38);
+}
